@@ -19,7 +19,7 @@ import { authClient } from "@/lib/auth-client"
 
 const navLinks = [
   {
-    href: "/jobs",
+    href: "/browse-jobs",
     label: "Browse Jobs",
     active: (p: string) => p === "/" || p.startsWith("/jobs"),
   },

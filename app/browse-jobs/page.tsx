@@ -42,9 +42,7 @@ const JOB_TYPES = ["Full time", "Part time", "Contract", "Internship"]
 const JOBS_PER_PAGE = 6
 
 function getCategoryDisplay(cat: string) {
-  return cat
-    .replaceAll("-", " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase())
+  return cat.replaceAll("-", " ").replace(/\b\w/g, (char) => char.toUpperCase())
 }
 
 function formatSalaryBadge(salary?: Job["salary"]) {
@@ -130,7 +128,10 @@ function BrowseJobsContent() {
     searchParams.toString()
   )
 
-  const buildSearchParams = (nextJobTypes = selectedJobTypes, nextSort = sortBy) => {
+  const buildSearchParams = (
+    nextJobTypes = selectedJobTypes,
+    nextSort = sortBy
+  ) => {
     const params = new URLSearchParams()
 
     if (query.trim()) params.set("search", query.trim())
@@ -147,7 +148,7 @@ function BrowseJobsContent() {
     const params = buildSearchParams(nextJobTypes, nextSort)
     setCurrentPage(1)
     setAppliedParams(params)
-    router.push(params ? `/jobs?${params}` : "/jobs")
+    router.push(params ? `/browse-jobs?${params}` : "/browse-jobs")
   }
 
   const toggleJobType = (type: string) => {
@@ -160,11 +161,11 @@ function BrowseJobsContent() {
   }
 
   const handleSortChange = (nextSort: string | null) => {
-  const sort = nextSort || "recent"
+    const sort = nextSort || "recent"
 
-  setSortBy(sort)
-  applyFilters(selectedJobTypes, sort)
-}
+    setSortBy(sort)
+    setCurrentPage(1)
+  }
 
   const resetFilters = () => {
     setQuery("")
@@ -175,7 +176,7 @@ function BrowseJobsContent() {
     setSortBy("recent")
     setCurrentPage(1)
     setAppliedParams("")
-    router.push("/jobs")
+    router.push("/browse-jobs")
   }
 
   const toggleBookmark = (id: string) => {
@@ -259,8 +260,7 @@ function BrowseJobsContent() {
       return true
     })
 
-    const getMaxSalary = (job: Job) =>
-      job.salary?.max ?? job.salary?.min ?? 0
+    const getMaxSalary = (job: Job) => job.salary?.max ?? job.salary?.min ?? 0
 
     if (sortBy === "salary-high") {
       return [...list].sort((a, b) => getMaxSalary(b) - getMaxSalary(a))
@@ -308,7 +308,7 @@ function BrowseJobsContent() {
           className="mb-6 flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#111116] p-2.5 sm:flex-row sm:items-center sm:p-2"
         >
           <div className="relative flex-1">
-            <Search className="pointer-events-none left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 absolute" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -370,7 +370,9 @@ function BrowseJobsContent() {
                         </span>
                         <span
                           className={
-                            checked ? "font-medium text-white" : "text-neutral-300"
+                            checked
+                              ? "font-medium text-white"
+                              : "text-neutral-300"
                           }
                         >
                           {type}
@@ -468,8 +470,12 @@ function BrowseJobsContent() {
                   </SelectTrigger>
                   <SelectContent className="border-white/10 bg-[#14141a] text-white">
                     <SelectItem value="recent">Most Recent</SelectItem>
-                    <SelectItem value="salary-high">Salary: High to Low</SelectItem>
-                    <SelectItem value="salary-low">Salary: Low to High</SelectItem>
+                    <SelectItem value="salary-high">
+                      Salary: High to Low
+                    </SelectItem>
+                    <SelectItem value="salary-low">
+                      Salary: Low to High
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -593,17 +599,13 @@ function BrowseJobsContent() {
                         {/* Bookmark Button */}
                         <button
                           type="button"
-                          aria-label={
-                            isSaved ? "Remove bookmark" : "Save job"
-                          }
+                          aria-label={isSaved ? "Remove bookmark" : "Save job"}
                           onClick={() => toggleBookmark(jobKey)}
                           className="shrink-0 rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
                         >
                           <Bookmark
                             className={`h-4 w-4 ${
-                              isSaved
-                                ? "fill-[#5c53fe] text-[#5c53fe]"
-                                : ""
+                              isSaved ? "fill-[#5c53fe] text-[#5c53fe]" : ""
                             }`}
                           />
                         </button>
@@ -637,25 +639,26 @@ function BrowseJobsContent() {
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
 
-                {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-                  (pageNum) => {
-                    const active = pageNum === currentPage
-                    return (
-                      <button
-                        key={pageNum}
-                        type="button"
-                        onClick={() => setCurrentPage(pageNum)}
-                        className={`h-8 min-w-8 rounded-md border px-2.5 text-xs font-medium transition-colors ${
-                          active
-                            ? "border-white bg-white text-[#09090d]"
-                            : "border-white/[0.08] bg-[#111116] text-neutral-300 hover:bg-white/5 hover:text-white"
-                        }`}
-                      >
-                        {pageNum}
-                      </button>
-                    )
-                  }
-                )}
+                {Array.from(
+                  { length: totalPages },
+                  (_, index) => index + 1
+                ).map((pageNum) => {
+                  const active = pageNum === currentPage
+                  return (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`h-8 min-w-8 rounded-md border px-2.5 text-xs font-medium transition-colors ${
+                        active
+                          ? "border-white bg-white text-[#09090d]"
+                          : "border-white/[0.08] bg-[#111116] text-neutral-300 hover:bg-white/5 hover:text-white"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  )
+                })}
 
                 <button
                   type="button"
