@@ -136,7 +136,7 @@ export default function NewJobPage() {
       toast.error("Minimum salary cannot be greater than maximum salary.")
       return
     }
-
+       
     const jobData: JobFormData = {
       title: title.trim(),
       companyName: companyName.trim(),
