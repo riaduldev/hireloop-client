@@ -14,5 +14,7 @@ export type Job = {
     max: number | null
     frequency: string
   }
+  responsibilities?: string[]
+  qualifications?: string[]
   createdAt?: string
 }

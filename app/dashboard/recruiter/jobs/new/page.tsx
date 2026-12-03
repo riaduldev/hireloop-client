@@ -28,8 +28,8 @@ export type JobFormData = {
     max: number | null
     frequency: string
   }
-  responsibilities: string
-  qualifications: string
+  responsibilities: string[]
+  qualifications: string[]
 }
 
 const JOB_TYPES = ["Full time", "Part time", "Contract", "Internship"] as const
@@ -150,8 +150,8 @@ export default function NewJobPage() {
         max: maximum,
         frequency: salaryFrequency,
       },
-      responsibilities: responsibilities.trim(),
-      qualifications: qualifications.trim(),
+      responsibilities: responsibilities ? responsibilities.trim().split("\n").filter(Boolean) : [],
+      qualifications: qualifications ? qualifications.trim().split("\n").filter(Boolean) : [],
     }
 
     setLoading(true)

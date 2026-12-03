@@ -28,6 +28,7 @@ import {
 
 import { getJobs } from "@/lib/api/jobs"
 import { Job } from "@/types/jobs"
+import Link from "next/link"
 
 const CATEGORIES = [
   "engineering-tech",
@@ -543,74 +544,51 @@ function BrowseJobsContent() {
                   ].filter(Boolean)
 
                   return (
-                    <article
+                    <Link
                       key={jobKey}
-                      className="group rounded-xl border border-white/[0.08] bg-[#111116] p-4 transition-colors hover:border-white/20 hover:bg-[#15151c] sm:p-5"
+                      href={`/browse-jobs/${jobKey}`}
+                      className="block"
                     >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
-                          {/* Company Avatar Badge */}
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#181822] text-xs font-bold tracking-wider text-neutral-200">
-                            {getCompanyInitials(job.companyName)}
-                          </div>
+                      <article
+                        key={jobKey}
+                        className="group rounded-xl border border-white/[0.08] bg-[#111116] p-4 transition-colors hover:border-white/20 hover:bg-[#15151c] sm:p-5"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
+                            {/* Company Avatar Badge */}
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#181822] text-xs font-bold tracking-wider text-neutral-200">
+                              {getCompanyInitials(job.companyName)}
+                            </div>
 
-                          <div className="min-w-0">
-                            <h3 className="truncate text-base font-semibold text-white transition-colors group-hover:text-[#a8a3ff]">
-                              {job.title}
-                            </h3>
+                            <div className="min-w-0">
+                              <h3 className="truncate text-base font-semibold text-white transition-colors group-hover:text-[#a8a3ff]">
+                                {job.title}
+                              </h3>
 
-                            <p className="mt-0.5 truncate text-xs text-neutral-400">
-                              {metaParts.join(" • ")}
-                            </p>
-
-                            {/* Metadata Pills */}
-                            <div className="mt-3 flex flex-wrap items-center gap-2">
-                              {salaryBadge && (
-                                <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.07] bg-[#191922] px-2.5 py-1 text-[11px] font-medium text-neutral-200">
-                                  <Wallet className="h-3 w-3 text-neutral-400" />
-                                  {salaryBadge}
-                                </span>
-                              )}
-
-                              {job.jobType && (
-                                <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.07] bg-[#191922] px-2.5 py-1 text-[11px] font-medium text-neutral-200">
-                                  <Clock className="h-3 w-3 text-neutral-400" />
-                                  {job.jobType}
-                                </span>
-                              )}
-
-                              {job.category && (
-                                <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.07] bg-[#191922] px-2.5 py-1 text-[11px] text-neutral-300">
-                                  <Briefcase className="h-3 w-3 text-neutral-400" />
-                                  {getCategoryDisplay(job.category)}
-                                </span>
-                              )}
-
-                              {isFeatured && (
-                                <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-300">
-                                  <Sparkles className="h-3 w-3" />
-                                  Featured
-                                </span>
-                              )}
+                              <p className="mt-0.5 truncate text-xs text-neutral-400">
+                                {metaParts.join(" • ")}
+                              </p>                              
                             </div>
                           </div>
-                        </div>
 
-                        {/* Bookmark Button */}
-                        <button
-                          type="button"
-                          aria-label={isSaved ? "Remove bookmark" : "Save job"}
-                          onClick={() => toggleBookmark(jobKey)}
-                          className="shrink-0 rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
-                        >
-                          <Bookmark
-                            className={`h-4 w-4 ${
-                              isSaved ? "fill-[#5c53fe] text-[#5c53fe]" : ""
-                            }`}
-                          />
-                        </button>
-                      </div>
-                    </article>
+                          {/* Bookmark Button */}
+                          <button
+                            type="button"
+                            aria-label={
+                              isSaved ? "Remove bookmark" : "Save job"
+                            }
+                            onClick={() => toggleBookmark(jobKey)}
+                            className="shrink-0 rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
+                          >
+                            <Bookmark
+                              className={`h-4 w-4 ${
+                                isSaved ? "fill-[#5c53fe] text-[#5c53fe]" : ""
+                              }`}
+                            />
+                          </button>
+                        </div>
+                      </article>
+                    </Link>
                   )
                 })}
               </div>
