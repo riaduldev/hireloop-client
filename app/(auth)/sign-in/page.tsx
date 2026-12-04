@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 import type { ChangeEvent, FormEvent } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -12,6 +12,8 @@ import { GoogleIcon } from "@/components/icons/google"
 
 export default function SignInPage() {
   const router = useRouter()
+ const searchParams = useSearchParams();
+ const redirectTo = searchParams.get('redirectTo') ?? "/";
 
   const [formData, setFormData] = useState({
     email: "",
@@ -56,7 +58,7 @@ export default function SignInPage() {
   async function handleGoogle() {
     await signIn.social({
       provider: "google",
-      callbackURL: "/",
+      callbackURL: redirectTo,
     })
   }
 

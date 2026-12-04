@@ -18,3 +18,15 @@ export type Job = {
   qualifications?: string[]
   createdAt?: string
 }
+
+
+export type ApplicationData = {
+  jobId: string
+  applicantId: string
+  coverLetter: string
+  jobTitle: string
+  companyName: string
+  email: string
+  appliedAt: string
+  status: "pending" | "reviewed" | "accepted" | "rejected"
+}

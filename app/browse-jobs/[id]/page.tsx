@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import {
   ArrowLeft,
   Bookmark,
@@ -22,6 +22,8 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { getJobById } from "@/lib/api/jobs"
 import type { Job } from "@/types/jobs"
+import { useSession } from "@/lib/auth-client"
+import { applyToJob } from "@/lib/actions/applications"
 
 interface ExtendedJob extends Job {
   experience?: string
@@ -71,9 +73,7 @@ function getCompanyWebsite(website?: string) {
 
   try {
     const url = new URL(
-      /^https?:\/\//i.test(website)
-        ? website
-        : `https://${website}`
+      /^https?:\/\//i.test(website) ? website : `https://${website}`
     )
     return url.protocol === "http:" || url.protocol === "https:"
       ? url.toString()
@@ -116,6 +116,10 @@ export default function JobDetailPage() {
 }
 
 function JobDetailContent({ jobId }: { jobId: string }) {
+  const router = useRouter()
+  const { data: session } = useSession()
+  const user = session?.user
+
   const [job, setJob] = useState<ExtendedJob | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState("")
@@ -172,10 +176,33 @@ function JobDetailContent({ jobId }: { jobId: string }) {
     return <IconComponent className="h-4 w-4 text-neutral-400" />
   }
 
-  const handleApply = () => {
-    toast.info("This listing does not include an online application link.", {
-      description: "Check the company website for application details.",
-    })
+  const handleApply = async() => {
+    if (!user) {
+      const redirectTo = encodeURIComponent(`/browse-jobs/${jobId}`)
+      router.push(`/sign-in?redirectTo=${redirectTo}`)
+      return
+    } else if (user.role === "seeker") {
+      const application = {
+        jobId,
+        applicantId: user.id,
+        email: user.email,
+        jobTitle: job?.title || "",
+        companyName: job?.companyName || "",
+        coverLetter: "",
+        appliedAt: new Date().toISOString(),
+        status: "pending" as const,
+      }
+
+      const result = await applyToJob(application);
+      if(result.insertedId) {
+        toast.success('application submited successfully');
+        router.push('/browse-jobs')
+      }
+
+    } else {
+      console.log("user is not job seeker")
+      toast.info("user is not job seeker.")
+    }
   }
 
   const handleBookmark = () => {
