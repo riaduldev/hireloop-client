@@ -31,6 +31,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { getApplications } from "@/lib/actions/applications"
+import { useSession } from "@/lib/auth-client"
 import type { ApplicationData } from "@/types/jobs"
 
 export type ApplicationStatus =
@@ -91,8 +92,6 @@ function toApplicationRecord(application: ApplicationData): Application {
   }
 }
 
-// Future: Replace or hydrate this from your backend API (e.g., GET /api/applications)
-
 const ITEMS_PER_PAGE = 5
 
 function getStatusBadgeClass(status: ApplicationStatus) {
@@ -136,6 +135,8 @@ export default function ApplicationsPage() {
 
 function ApplicationsContent() {
   const searchParams = useSearchParams()
+  const { data: session, isPending: isSessionPending } = useSession()
+  const userId = session?.user?.id
   const initialQuery = searchParams.get("q") ?? ""
 
   const [applications, setApplications] = useState<Application[]>([])
@@ -147,9 +148,13 @@ function ApplicationsContent() {
   const [selectedApp, setSelectedApp] = useState<Application | null>(null)
 
   const fetchApplications = useCallback(async () => {
-    const applicationsData = await getApplications()
+    if (!userId) return []
+
+    const applicationsData = await getApplications(
+      `applicantId=${encodeURIComponent(userId)}`
+    )
     return applicationsData.map(toApplicationRecord)
-  }, [])
+  }, [userId])
 
   const loadApplications = useCallback(
     async (showToast = false) => {
@@ -172,6 +177,8 @@ function ApplicationsContent() {
   )
 
   useEffect(() => {
+    if (isSessionPending || !userId) return
+
     let isActive = true
 
     fetchApplications()
@@ -193,7 +200,7 @@ function ApplicationsContent() {
     return () => {
       isActive = false
     }
-  }, [fetchApplications])
+  }, [fetchApplications, isSessionPending, userId])
 
   // Dynamic KPIs computed from live applications state
   const stats = useMemo(() => {
@@ -285,7 +292,7 @@ function ApplicationsContent() {
     setSelectedApp(null)
   }
 
-  const handleExportPdf = () => {
+  const handleExportReport = () => {
     if (filteredApplications.length === 0) {
       toast("No applications to export")
       return
@@ -422,11 +429,11 @@ function ApplicationsContent() {
 
             <Button
               type="button"
-              onClick={handleExportPdf}
+              onClick={handleExportReport}
               className="h-8 rounded-lg bg-white px-3 text-xs font-semibold text-[#09090d] hover:bg-neutral-200 sm:px-3.5"
             >
               <Download className="mr-1.5 h-3.5 w-3.5" />
-              Export PDF
+              Export TXT
             </Button>
           </div>
         </div>

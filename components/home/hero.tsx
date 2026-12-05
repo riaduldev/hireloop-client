@@ -1,48 +1,46 @@
+"use client"
 
-"use client";
+import { useState } from "react"
+import Image from "next/image"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { Briefcase, MapPin, Search } from "lucide-react"
 
-import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Briefcase, MapPin, Search } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import JobStats from "./Job-Stats";
+import { Button } from "@/components/ui/button"
+import JobStats from "./Job-Stats"
 
 export function Hero() {
-  const router = useRouter();
+  const router = useRouter()
 
-  const [keyword, setKeyword] = useState("");
-  const [location, setLocation] = useState("");
+  const [keyword, setKeyword] = useState("")
+  const [location, setLocation] = useState("")
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+    e.preventDefault()
 
-    const params = new URLSearchParams();
+    const params = new URLSearchParams()
 
     if (keyword.trim()) {
-      params.set("q", keyword.trim());
+      params.set("q", keyword.trim())
     }
 
     if (location.trim()) {
-      params.set("location", location.trim());
+      params.set("location", location.trim())
     }
 
-    const queryString = params.toString();
+    const queryString = params.toString()
 
-    router.push(queryString ? `/jobs?${queryString}` : "/jobs");
-  };
+    router.push(queryString ? `/browse-jobs?${queryString}` : "/browse-jobs")
+  }
 
   const trendingPositions = [
     "Product Designer",
     "AI Engineering",
     "Dev-ops Engineer",
-  ];
+  ]
 
   return (
     <section className="relative w-full overflow-hidden bg-[#05050a]">
-
       {/* Background Globe Image */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <Image
@@ -59,8 +57,7 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-0 bg-[#05050a]/30" />
 
       {/* Hero Content */}
-      <div className="relative z-10 mx-auto w-full flex flex-col items-center justify-center px-4 py-24 text-center sm:px-6 sm:py-28 lg:px-10">
-
+      <div className="relative z-10 mx-auto flex w-full flex-col items-center justify-center px-4 py-24 text-center sm:px-6 sm:py-28 lg:px-10">
         {/* Top Badge */}
         <div className="mb-5 flex items-center justify-center gap-2 sm:mb-7 sm:gap-3">
           <span className="hidden h-px w-8 bg-gradient-to-r from-transparent to-white/25 sm:block md:w-12" />
@@ -69,10 +66,8 @@ export function Hero() {
             <Briefcase className="size-3.5 shrink-0 text-[#f59e0b] sm:size-4" />
 
             <span className="font-[family-name:var(--font-space-mono)] text-[10px] tracking-wider text-white/90 sm:text-xs md:text-sm">
-              <strong className="font-bold text-white">
-                50,000+
-              </strong>{" "}
-              NEW JOBS THIS MONTH
+              <strong className="font-bold text-white">50,000+</strong> NEW JOBS
+              THIS MONTH
             </span>
           </div>
 
@@ -86,9 +81,8 @@ export function Hero() {
 
         {/* Description */}
         <p className="mt-4 max-w-[650px] px-1 font-[family-name:var(--font-manrope)] text-sm leading-relaxed text-white/75 sm:text-base md:text-lg">
-          HireLoop connects top talent with world-class companies.
-          Browse thousands of curated opportunities and land your
-          next role — faster.
+          HireLoop connects top talent with world-class companies. Browse
+          thousands of curated opportunities and land your next role — faster.
         </p>
 
         {/* Search Form */}
@@ -149,7 +143,7 @@ export function Hero() {
             {trendingPositions.map((tag) => (
               <Link
                 key={tag}
-                href={`/jobs?q=${encodeURIComponent(tag)}`}
+                href={`/browse-jobs?q=${encodeURIComponent(tag)}`}
                 className="rounded-full border border-white/10 bg-[#14141a]/85 px-3 py-1.5 font-[family-name:var(--font-manrope)] text-xs text-white/85 backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-[#1f1f29] hover:text-white"
               >
                 {tag}
@@ -163,7 +157,6 @@ export function Hero() {
       <div className="relative z-20 mx-auto -mt-10 w-full px-4 pb-8 sm:-mt-14 sm:px-6 lg:px-10">
         <JobStats />
       </div>
-
     </section>
-  );
+  )
 }

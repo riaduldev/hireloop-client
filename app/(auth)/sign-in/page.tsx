@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import type { ChangeEvent, FormEvent } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 
@@ -11,9 +11,27 @@ import { signIn } from "@/lib/auth-client"
 import { GoogleIcon } from "@/components/icons/google"
 
 export default function SignInPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#05050a] px-4 py-16 text-sm text-white/60">
+          Loading sign in...
+        </main>
+      }
+    >
+      <SignInForm />
+    </Suspense>
+  )
+}
+
+function SignInForm() {
   const router = useRouter()
- const searchParams = useSearchParams();
- const redirectTo = searchParams.get('redirectTo') ?? "/";
+  const searchParams = useSearchParams()
+  const requestedRedirect = searchParams.get("redirectTo") ?? "/"
+  const redirectTo =
+    requestedRedirect.startsWith("/") && !requestedRedirect.startsWith("//")
+      ? requestedRedirect
+      : "/"
 
   const [formData, setFormData] = useState({
     email: "",
@@ -38,7 +56,7 @@ export default function SignInPage() {
       const { error } = await signIn.email({
         email: formData.email.trim(),
         password: formData.password,
-        callbackURL: "/",
+        callbackURL: redirectTo,
       })
 
       if (error) {
@@ -46,7 +64,7 @@ export default function SignInPage() {
         return
       }
 
-      router.push("/")
+      router.push(redirectTo)
       router.refresh()
     } catch {
       setErrorMsg("Something went wrong. Please try again.")
@@ -86,7 +104,7 @@ export default function SignInPage() {
 
         <div className="mb-6 flex items-center gap-3">
           <span className="h-px flex-1 bg-white/10" />
-          <span className="text-xs uppercase text-white/40">or</span>
+          <span className="text-xs text-white/40 uppercase">or</span>
           <span className="h-px flex-1 bg-white/10" />
         </div>
 
@@ -139,7 +157,11 @@ export default function SignInPage() {
         <p className="mt-6 text-center text-sm text-white/60">
           Don&apos;t have an account?{" "}
           <Link
-            href="/sign-up"
+            href={
+              redirectTo === "/"
+                ? "/sign-up"
+                : `/sign-up?redirectTo=${encodeURIComponent(redirectTo)}`
+            }
             className="font-medium text-[#5c53fe] hover:underline"
           >
             Sign up

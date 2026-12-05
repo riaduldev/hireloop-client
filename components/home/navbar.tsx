@@ -19,17 +19,17 @@ import { authClient } from "@/lib/auth-client"
 
 const navLinks = [
   {
+    href: "/",
+    label: "Home",
+    active: (p: string) => p === "/",
+  },
+  {
     href: "/browse-jobs",
     label: "Browse Jobs",
-    active: (p: string) => p === "/" || p.startsWith("/jobs"),
+    active: (p: string) => p.startsWith("/browse-jobs"),
   },
   {
-    href: "/companies",
-    label: "Company",
-    active: (p: string) => p.startsWith("/companies"),
-  },
-  {
-    href: "/pricing",
+    href: "/#pricing",
     label: "Pricing",
     active: (p: string) => p.startsWith("/pricing"),
   },
@@ -62,7 +62,7 @@ export function Navbar() {
             width={160}
             height={40}
             priority
-            className="h-8 w-auto sm:h-10"
+            className="h-8 w-32 sm:h-10 sm:w-40"
           />
         </Link>
 

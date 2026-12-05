@@ -1,24 +1,21 @@
-
 import Link from "next/link"
 import { Globe } from "lucide-react"
 import Image from "next/image"
 
 const PRODUCT_LINKS = [
-  { label: "Job discovery", href: "/browse-jobs" },
-  { label: "Worker AI", href: "/worker-ai" },
-  { label: "Companies", href: "/companies" },
-  { label: "Salary data", href: "/salary-insights" },
+  { label: "Browse jobs", href: "/browse-jobs" },
+  { label: "Pricing", href: "/#pricing" },
 ]
 
 const NAVIGATION_LINKS = [
-  { label: "Help center", href: "/help" },
-  { label: "Career library", href: "/career-library" },
-  { label: "Contact", href: "/contact" },
+  { label: "Home", href: "/" },
+  { label: "Sign in", href: "/sign-in" },
+  { label: "Create account", href: "/sign-up" },
 ]
 
 const RESOURCE_LINKS = [
-  { label: "Brand Guideline", href: "/brand" },
-  { label: "Newsroom", href: "/newsroom" },
+  { label: "Saved jobs", href: "/dashboard/seeker/saved" },
+  { label: "Manage jobs", href: "/dashboard/recruiter/jobs" },
 ]
 
 export default function Footer() {
@@ -70,14 +67,14 @@ export default function Footer() {
 
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-8 sm:flex-row">
               <Link
-                href="/signup"
+                href="/sign-up"
                 className="inline-flex h-10 w-full items-center justify-center rounded-md bg-white px-5 text-xs font-semibold text-[#09090d] shadow-sm transition-colors hover:bg-neutral-200 sm:h-11 sm:w-auto sm:px-6 sm:text-sm"
               >
                 Create a free account
               </Link>
 
               <Link
-                href="/pricing"
+                href="/#pricing"
                 className="inline-flex h-10 w-full items-center justify-center rounded-md border border-white/10 bg-[#111116]/90 px-5 text-xs font-medium text-neutral-200 transition-colors hover:border-white/25 hover:bg-[#191922] hover:text-white sm:h-11 sm:w-auto sm:px-6 sm:text-sm"
               >
                 View pricing
@@ -203,21 +200,6 @@ export default function Footer() {
           {/* Copyright & Legal Links */}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-neutral-500">
             <span>Copyright 2026 — HireLoop</span>
-            <div className="flex items-center gap-2 text-neutral-400">
-              <Link
-                href="/terms"
-                className="transition-colors hover:text-white"
-              >
-                Terms &amp; Policy
-              </Link>
-              <span className="text-neutral-600">·</span>
-              <Link
-                href="/privacy"
-                className="transition-colors hover:text-white"
-              >
-                Privacy Guideline
-              </Link>
-            </div>
           </div>
         </div>
       </div>

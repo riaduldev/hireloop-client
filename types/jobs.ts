@@ -19,22 +19,17 @@ export type Job = {
   createdAt?: string
 }
 
-
 export type ApplicationData = {
   id: string
   userId: string
+  applicantId?: string
   jobId: string
   jobTitle: string
   jobType: string
   workMode: string
   companyName: string
   status:
-    | "Applied"
-    | "Review"
-    | "Shortlisted"
-    | "Interview"
-    | "Offered"
-    | "Rejected"
+    "Applied" | "Review" | "Shortlisted" | "Interview" | "Offered" | "Rejected"
   appliedLabel: string
   appliedAt: string
   archived: boolean

@@ -4,16 +4,12 @@ import { Suspense, useEffect, useMemo, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   Bookmark,
-  Briefcase,
   Check,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  Clock,
   Search,
-  Sparkles,
-  Wallet,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -27,7 +23,10 @@ import {
 } from "@/components/ui/select"
 
 import { getJobs } from "@/lib/api/jobs"
-import { Job } from "@/types/jobs"
+import type { Job } from "@/types/jobs"
+import { getSavedJobs, setJobSaved } from "@/lib/actions/jobs"
+import { useSession } from "@/lib/auth-client"
+import { toast } from "sonner"
 import Link from "next/link"
 
 const CATEGORIES = [
@@ -44,32 +43,6 @@ const JOBS_PER_PAGE = 6
 
 function getCategoryDisplay(cat: string) {
   return cat.replaceAll("-", " ").replace(/\b\w/g, (char) => char.toUpperCase())
-}
-
-function formatSalaryBadge(salary?: Job["salary"]) {
-  if (!salary) return null
-
-  const { min, max, frequency } = salary
-  const hasMin = typeof min === "number" && !Number.isNaN(min) && min > 0
-  const hasMax = typeof max === "number" && !Number.isNaN(max) && max > 0
-
-  const formatNum = (val: number) =>
-    val >= 1000 ? `$${Math.round(val / 1000)}k` : `$${val.toLocaleString()}`
-
-  let label = ""
-  if (hasMin && hasMax) {
-    label = `${formatNum(min)} - ${formatNum(max)}`
-  } else if (hasMin) {
-    label = `${formatNum(min)}+`
-  } else if (hasMax) {
-    label = `Up to ${formatNum(max)}`
-  } else {
-    return null
-  }
-
-  if (frequency === "per hour") return `${label}/hr`
-  if (frequency === "per month") return `${label}/mo`
-  return label
 }
 
 function getCompanyInitials(companyName?: string) {
@@ -96,6 +69,8 @@ export default function BrowseJobsPage() {
 function BrowseJobsContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
+  const { data: session, isPending: isSessionPending } = useSession()
+  const userId = session?.user?.id
 
   // Draft filter states
   const [query, setQuery] = useState(
@@ -124,6 +99,9 @@ function BrowseJobsContent() {
   const [error, setError] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({})
+  const [savedOwnerId, setSavedOwnerId] = useState("")
+  const [savedJobsLoaded, setSavedJobsLoaded] = useState(false)
+  const [savingIds, setSavingIds] = useState<Record<string, boolean>>({})
 
   const [appliedParams, setAppliedParams] = useState(() =>
     searchParams.toString()
@@ -180,9 +158,76 @@ function BrowseJobsContent() {
     router.push("/browse-jobs")
   }
 
-  const toggleBookmark = (id: string) => {
-    setSavedIds((prev) => ({ ...prev, [id]: !prev[id] }))
+  const toggleBookmark = async (id: string) => {
+    if (!userId) {
+      const redirectTo = encodeURIComponent("/browse-jobs")
+      router.push(`/sign-in?redirectTo=${redirectTo}`)
+      return
+    }
+
+    if (savingIds[id]) return
+
+    const currentlySaved = savedOwnerId === userId && Boolean(savedIds[id])
+    const nextSaved = !currentlySaved
+    setSavingIds((prev) => ({ ...prev, [id]: true }))
+
+    try {
+      const result = await setJobSaved(id, nextSaved)
+      setSavedOwnerId(userId)
+      setSavedIds((prev) => ({ ...prev, [id]: result.saved }))
+      toast.success(
+        result.saved ? "Job added to saved jobs" : "Job removed from saved jobs"
+      )
+    } catch (err) {
+      console.error("Failed to update saved job:", err)
+      toast.error(
+        err instanceof Error ? err.message : "Could not update saved job"
+      )
+    } finally {
+      setSavingIds((prev) => {
+        const next = { ...prev }
+        delete next[id]
+        return next
+      })
+    }
   }
+
+  useEffect(() => {
+    if (isSessionPending || !userId) return
+
+    let isActive = true
+
+    getSavedJobs()
+      .then((savedJobs) => {
+        if (!isActive) return
+
+        const nextSavedIds: Record<string, boolean> = {}
+        for (const job of savedJobs) {
+          const id = job._id ?? job.id
+          if (id !== undefined) nextSavedIds[String(id)] = true
+        }
+
+        setSavedIds(nextSavedIds)
+        setSavedOwnerId(userId)
+      })
+      .catch((err: unknown) => {
+        console.error("Failed to load saved jobs:", err)
+        if (isActive) {
+          setSavedIds({})
+          setSavedOwnerId(userId)
+          toast.error(
+            err instanceof Error ? err.message : "Could not load saved jobs"
+          )
+        }
+      })
+      .finally(() => {
+        if (isActive) setSavedJobsLoaded(true)
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [isSessionPending, userId])
 
   useEffect(() => {
     let isMounted = true
@@ -532,10 +577,12 @@ function BrowseJobsContent() {
             {!loading && !error && paginatedJobs.length > 0 && (
               <div className="space-y-3.5">
                 {paginatedJobs.map((job, idx) => {
-                  const jobKey = String(job._id ?? job.id ?? idx)
-                  const salaryBadge = formatSalaryBadge(job.salary)
-                  const isSaved = Boolean(savedIds[jobKey])
-                  const isFeatured = idx === 3
+                  const jobId =
+                    job._id ?? (job.id !== undefined ? String(job.id) : "")
+                  const jobKey = jobId || `job-${idx}`
+                  const isSaved =
+                    savedOwnerId === userId && Boolean(savedIds[jobId])
+                  const isSaving = Boolean(savingIds[jobId])
 
                   const metaParts = [
                     job.companyName,
@@ -544,51 +591,62 @@ function BrowseJobsContent() {
                   ].filter(Boolean)
 
                   return (
-                    <Link
+                    <article
                       key={jobKey}
-                      href={`/browse-jobs/${jobKey}`}
-                      className="block"
+                      className="group rounded-xl border border-white/[0.08] bg-[#111116] p-4 transition-colors hover:border-white/20 hover:bg-[#15151c] sm:p-5"
                     >
-                      <article
-                        key={jobKey}
-                        className="group rounded-xl border border-white/[0.08] bg-[#111116] p-4 transition-colors hover:border-white/20 hover:bg-[#15151c] sm:p-5"
-                      >
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
-                            {/* Company Avatar Badge */}
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#181822] text-xs font-bold tracking-wider text-neutral-200">
-                              {getCompanyInitials(job.companyName)}
-                            </div>
-
-                            <div className="min-w-0">
-                              <h3 className="truncate text-base font-semibold text-white transition-colors group-hover:text-[#a8a3ff]">
-                                {job.title}
-                              </h3>
-
-                              <p className="mt-0.5 truncate text-xs text-neutral-400">
-                                {metaParts.join(" • ")}
-                              </p>                              
-                            </div>
+                      <div className="flex items-start justify-between gap-4">
+                        <Link
+                          href={
+                            jobId
+                              ? `/browse-jobs/${encodeURIComponent(jobId)}`
+                              : "#"
+                          }
+                          aria-disabled={!jobId}
+                          tabIndex={jobId ? undefined : -1}
+                          onClick={(event) => {
+                            if (!jobId) event.preventDefault()
+                          }}
+                          className="flex min-w-0 flex-1 items-start gap-3.5 sm:gap-4"
+                        >
+                          {/* Company Avatar Badge */}
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#181822] text-xs font-bold tracking-wider text-neutral-200">
+                            {getCompanyInitials(job.companyName)}
                           </div>
 
-                          {/* Bookmark Button */}
-                          <button
-                            type="button"
-                            aria-label={
-                              isSaved ? "Remove bookmark" : "Save job"
-                            }
-                            onClick={() => toggleBookmark(jobKey)}
-                            className="shrink-0 rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
-                          >
-                            <Bookmark
-                              className={`h-4 w-4 ${
-                                isSaved ? "fill-[#5c53fe] text-[#5c53fe]" : ""
-                              }`}
-                            />
-                          </button>
-                        </div>
-                      </article>
-                    </Link>
+                          <div className="min-w-0">
+                            <h3 className="truncate text-base font-semibold text-white transition-colors group-hover:text-[#a8a3ff]">
+                              {job.title}
+                            </h3>
+
+                            <p className="mt-0.5 truncate text-xs text-neutral-400">
+                              {metaParts.join(" • ")}
+                            </p>
+                          </div>
+                        </Link>
+
+                        {/* Bookmark Button */}
+                        <button
+                          type="button"
+                          aria-pressed={isSaved}
+                          aria-label={isSaved ? "Remove bookmark" : "Save job"}
+                          disabled={
+                            !jobId ||
+                            isSaving ||
+                            (Boolean(userId) &&
+                              (savedOwnerId !== userId || !savedJobsLoaded))
+                          }
+                          onClick={() => void toggleBookmark(jobId)}
+                          className="shrink-0 rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <Bookmark
+                            className={`h-4 w-4 ${
+                              isSaved ? "fill-[#5c53fe] text-[#5c53fe]" : ""
+                            } ${isSaving ? "animate-pulse" : ""}`}
+                          />
+                        </button>
+                      </div>
+                    </article>
                   )
                 })}
               </div>

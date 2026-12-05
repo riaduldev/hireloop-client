@@ -18,13 +18,23 @@ import { useRouter } from "next/navigation"
 
 export default function SignUpPage() {
   const router = useRouter()
+
+  function getRedirectTo() {
+    const requestedRedirect =
+      new URLSearchParams(window.location.search).get("redirectTo") ?? "/"
+    return requestedRedirect.startsWith("/") &&
+      !requestedRedirect.startsWith("//")
+      ? requestedRedirect
+      : "/"
+  }
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
     confirmPassword: "",
   })
-  const [role, setRole] = useState<"seeker" | "recruiter">("seeker");
+  const [role, setRole] = useState<"seeker" | "recruiter">("seeker")
   const [errorMsg, setErrorMsg] = useState("")
   const [loading, setLoading] = useState(false)
 
@@ -47,12 +57,13 @@ export default function SignUpPage() {
     }
     setLoading(true)
     try {
+      const redirectTo = getRedirectTo()
       const { error } = await signUp.email({
         name: formData.name.trim(),
         email: formData.email.trim(),
         password: formData.password,
         role,
-        callbackURL: "/",
+        callbackURL: redirectTo,
       })
       if (error) {
         setErrorMsg(
@@ -60,20 +71,19 @@ export default function SignUpPage() {
         )
         return
       }
-      router.push("/")
+      router.push(redirectTo)
       router.refresh()
     } catch {
       setErrorMsg("Something went wrong. Please try again.")
     } finally {
       setLoading(false)
     }
-    console.log(formData);
   }
 
   async function handleGoogle() {
     await signIn.social({
       provider: "google",
-      callbackURL: "/",
+      callbackURL: getRedirectTo(),
     })
   }
 
@@ -149,7 +159,6 @@ export default function SignUpPage() {
               <SelectContent className="border-white/10 bg-[#141418] text-white">
                 <SelectItem value="seeker">Seeker</SelectItem>
                 <SelectItem value="recruiter">Recruiter</SelectItem>
-                <SelectItem value="admin">Admin</SelectItem>
               </SelectContent>
             </Select>
           </div>

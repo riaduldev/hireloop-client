@@ -62,25 +62,21 @@ function getDefaultDeadline(): string {
 export default function NewJobPage() {
   const router = useRouter()
 
-  const [title, setTitle] = useState("Frontend Developer")
-  const [companyName, setCompanyName] = useState("Nexuslink Network")
-  const [category, setCategory] = useState("engineering-tech")
-  const [jobType, setJobType] = useState("Full time")
+  const [title, setTitle] = useState("")
+  const [companyName, setCompanyName] = useState("")
+  const [category, setCategory] = useState("")
+  const [jobType, setJobType] = useState("")
 
-  const [remoteAllowed, setRemoteAllowed] = useState(true)
-  const [location, setLocation] = useState("New York, USA")
+  const [remoteAllowed, setRemoteAllowed] = useState(false)
+  const [location, setLocation] = useState("")
   const [deadline, setDeadline] = useState(getDefaultDeadline)
 
-  const [minSalary, setMinSalary] = useState("80")
-  const [maxSalary, setMaxSalary] = useState("120")
+  const [minSalary, setMinSalary] = useState("")
+  const [maxSalary, setMaxSalary] = useState("")
   const [salaryFrequency, setSalaryFrequency] = useState("per year")
 
-  const [responsibilities, setResponsibilities] = useState(
-    "Spearhead our commitment to delivering exceptional user experiences and digital interfaces. You will collaborate closely with product managers and backend engineers to craft responsive, intuitive web applications for millions."
-  )
-  const [qualifications, setQualifications] = useState(
-    "5+ years of experience with React, TypeScript, and modern CSS frameworks\nSolid understanding of DOM performance and component-driven design\nExperience partnering closely with product teams and UX/UI designers"
-  )
+  const [responsibilities, setResponsibilities] = useState("")
+  const [qualifications, setQualifications] = useState("")
 
   const [errorMsg, setErrorMsg] = useState("")
   const [loading, setLoading] = useState(false)
@@ -136,7 +132,7 @@ export default function NewJobPage() {
       toast.error("Minimum salary cannot be greater than maximum salary.")
       return
     }
-       
+
     const jobData: JobFormData = {
       title: title.trim(),
       companyName: companyName.trim(),
@@ -150,8 +146,12 @@ export default function NewJobPage() {
         max: maximum,
         frequency: salaryFrequency,
       },
-      responsibilities: responsibilities ? responsibilities.trim().split("\n").filter(Boolean) : [],
-      qualifications: qualifications ? qualifications.trim().split("\n").filter(Boolean) : [],
+      responsibilities: responsibilities
+        ? responsibilities.trim().split("\n").filter(Boolean)
+        : [],
+      qualifications: qualifications
+        ? qualifications.trim().split("\n").filter(Boolean)
+        : [],
     }
 
     setLoading(true)
@@ -159,7 +159,12 @@ export default function NewJobPage() {
     try {
       const result = await createJob(jobData)
 
-      if (result && typeof result === "object" && "error" in result && result.error) {
+      if (
+        result &&
+        typeof result === "object" &&
+        "error" in result &&
+        result.error
+      ) {
         const message = String(result.error)
         setErrorMsg(message)
         toast.error(message)
@@ -172,7 +177,9 @@ export default function NewJobPage() {
     } catch (error) {
       console.error("Failed to create job:", error)
       const message =
-        error instanceof Error ? error.message : "Failed to publish job. Please try again."
+        error instanceof Error
+          ? error.message
+          : "Failed to publish job. Please try again."
       setErrorMsg(message)
       toast.error("Something went wrong!", {
         description: message,
@@ -198,7 +205,8 @@ export default function NewJobPage() {
                 Post a New Job
               </h1>
               <p className="mt-1 text-sm text-neutral-400">
-                Fill in the position specification to attract qualified candidates across our platform.
+                Fill in the position specification to attract qualified
+                candidates across our platform.
               </p>
             </div>
 
@@ -249,7 +257,7 @@ export default function NewJobPage() {
                     Company Name <span className="text-red-400">*</span>
                   </label>
                   <div className="relative">
-                    <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+                    <Building2 className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                     <Input
                       type="text"
                       value={companyName}
@@ -365,12 +373,12 @@ export default function NewJobPage() {
                     Application Deadline
                   </label>
                   <div className="relative">
-                    <CalendarIcon className="pointer-events-none left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 absolute" />
+                    <CalendarIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                     <Input
                       type="date"
                       value={deadline}
                       onChange={(e) => setDeadline(e.target.value)}
-                      className="h-11 w-full border-white/10 bg-[#0f0f15] pl-10 text-white placeholder:text-neutral-500 focus-visible:ring-[#5c53fe]/50 [color-scheme:dark]"
+                      className="h-11 w-full border-white/10 bg-[#0f0f15] pl-10 text-white [color-scheme:dark] placeholder:text-neutral-500 focus-visible:ring-[#5c53fe]/50"
                     />
                   </div>
                 </div>
@@ -380,7 +388,7 @@ export default function NewJobPage() {
                     Location <span className="text-red-400">*</span>
                   </label>
                   <div className="relative">
-                    <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+                    <MapPin className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                     <Input
                       type="text"
                       value={location}
@@ -399,7 +407,7 @@ export default function NewJobPage() {
                     Min Salary / Rate
                   </label>
                   <div className="relative">
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
+                    <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400">
                       $
                     </span>
                     <Input
@@ -418,7 +426,7 @@ export default function NewJobPage() {
                     Max Salary / Rate
                   </label>
                   <div className="relative">
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
+                    <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400">
                       $
                     </span>
                     <Input
@@ -476,7 +484,7 @@ export default function NewJobPage() {
                   value={responsibilities}
                   onChange={(e) => setResponsibilities(e.target.value)}
                   rows={4}
-                  className="w-full resize-y rounded-md border border-white/10 bg-[#0f0f15] p-3 text-sm leading-relaxed text-white placeholder:text-neutral-500 focus:border-[#5c53fe] focus:outline-none focus:ring-1 focus:ring-[#5c53fe]/50"
+                  className="w-full resize-y rounded-md border border-white/10 bg-[#0f0f15] p-3 text-sm leading-relaxed text-white placeholder:text-neutral-500 focus:border-[#5c53fe] focus:ring-1 focus:ring-[#5c53fe]/50 focus:outline-none"
                   placeholder="Describe the day-to-day responsibilities..."
                 />
               </div>
@@ -489,7 +497,7 @@ export default function NewJobPage() {
                   value={qualifications}
                   onChange={(e) => setQualifications(e.target.value)}
                   rows={4}
-                  className="w-full resize-y rounded-md border border-white/10 bg-[#0f0f15] p-3 text-sm leading-relaxed text-white placeholder:text-neutral-500 focus:border-[#5c53fe] focus:outline-none focus:ring-1 focus:ring-[#5c53fe]/50"
+                  className="w-full resize-y rounded-md border border-white/10 bg-[#0f0f15] p-3 text-sm leading-relaxed text-white placeholder:text-neutral-500 focus:border-[#5c53fe] focus:ring-1 focus:ring-[#5c53fe]/50 focus:outline-none"
                   placeholder="List the required skills, experience, and qualifications..."
                 />
               </div>

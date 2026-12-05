@@ -6,7 +6,6 @@ import type { LucideIcon } from "lucide-react"
 
 import {
   Home,
-  Users,
   Building2,
   BriefcaseBusiness,
   Folder,
@@ -14,9 +13,6 @@ import {
   ShieldCheck,
   UserPlus,
   FileText,
-  CreditCard,
-  BarChart3,
-  Cog,
 } from "lucide-react"
 
 import {
@@ -61,16 +57,6 @@ const seekerMenu: MenuItem[] = [
     url: "/dashboard/seeker/applications",
     icon: FileText,
   },
-  {
-    name: "Subscription & Billing",
-    url: "/dashboard/seeker/billing",
-    icon: CreditCard,
-  },
-  {
-    name: "Settings",
-    url: "/dashboard/seeker/settings",
-    icon: Settings,
-  },
 ]
 
 // Recruiter menu
@@ -96,16 +82,6 @@ const recruiterMenu: MenuItem[] = [
     icon: UserPlus,
   },
   {
-    name: "View Applicants",
-    url: "/dashboard/recruiter/applicants",
-    icon: Users,
-  },
-  {
-    name: "Subscription & Billing",
-    url: "/dashboard/recruiter/billing",
-    icon: CreditCard,
-  },
-  {
     name: "Settings",
     url: "/dashboard/recruiter/settings",
     icon: Settings,
@@ -118,36 +94,6 @@ const adminMenu: MenuItem[] = [
     name: "Dashboard",
     url: "/dashboard/admin",
     icon: Home,
-  },
-  {
-    name: "Manage Users",
-    url: "/dashboard/admin/users",
-    icon: Users,
-  },
-  {
-    name: "Manage Companies",
-    url: "/dashboard/admin/companies",
-    icon: Building2,
-  },
-  {
-    name: "Manage Jobs",
-    url: "/dashboard/admin/jobs",
-    icon: BriefcaseBusiness,
-  },
-  {
-    name: "Payments",
-    url: "/dashboard/admin/payments",
-    icon: CreditCard,
-  },
-  {
-    name: "Analytics",
-    url: "/dashboard/admin/analytics",
-    icon: BarChart3,
-  },
-  {
-    name: "Admin Settings",
-    url: "/dashboard/admin/settings",
-    icon: Cog,
   },
 ]
 
@@ -165,11 +111,7 @@ const roleLabels: Record<DashboardRole, string> = {
   admin: "Administrator",
 }
 
-export function DashboardSidebar({
-  role,
-}: {
-  role?: DashboardRole
-}) {
+export function DashboardSidebar({ role }: { role?: DashboardRole }) {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
   const { data: session, isPending } = useSession()

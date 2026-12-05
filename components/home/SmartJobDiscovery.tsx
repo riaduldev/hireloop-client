@@ -101,7 +101,7 @@ function JobCard({ job }: { job: (typeof jobs)[number] }) {
         {/* Apply button */}
         <div className="mt-auto pt-10">
           <Link
-            href={`/jobs/${job.id}`}
+            href={`/browse-jobs?search=${encodeURIComponent(job.title)}`}
             className="inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-fuchsia-300"
           >
             Apply Now
@@ -143,7 +143,11 @@ export default function SmartJobDiscovery() {
       </div>
       {/* View all jobs button */}
       <div className="flex items-center justify-center py-20 sm:py-10">
-        <Button className="w-full rounded-full border border-white bg-white px-8 py-5 text-sm font-semibold text-black shadow-sm transition-all duration-300 hover:border-white hover:bg-transparent hover:text-white hover:shadow-lg active:scale-95 sm:w-auto">
+        <Button
+          nativeButton={false}
+          render={<Link href="/browse-jobs" />}
+          className="w-full rounded-full border border-white bg-white px-8 py-5 text-sm font-semibold text-black shadow-sm transition-all duration-300 hover:border-white hover:bg-transparent hover:text-white hover:shadow-lg active:scale-95 sm:w-auto"
+        >
           View all jobs
         </Button>
       </div>

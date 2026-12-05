@@ -24,6 +24,7 @@ import { getJobById } from "@/lib/api/jobs"
 import type { Job } from "@/types/jobs"
 import { useSession } from "@/lib/auth-client"
 import { applyToJob } from "@/lib/actions/applications"
+import { getSavedJobs, setJobSaved } from "@/lib/actions/jobs"
 
 interface ExtendedJob extends Job {
   experience?: string
@@ -117,13 +118,15 @@ export default function JobDetailPage() {
 
 function JobDetailContent({ jobId }: { jobId: string }) {
   const router = useRouter()
-  const { data: session } = useSession()
+  const { data: session, isPending: isSessionPending } = useSession()
   const user = session?.user
 
   const [job, setJob] = useState<ExtendedJob | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState("")
-  const [isSaved, setIsSaved] = useState(false)
+  const [savedByUser, setSavedByUser] = useState(false)
+  const [savedOwnerId, setSavedOwnerId] = useState("")
+  const [isSavingBookmark, setIsSavingBookmark] = useState(false)
 
   useEffect(() => {
     let isActive = true
@@ -166,9 +169,38 @@ function JobDetailContent({ jobId }: { jobId: string }) {
     }
   }, [jobId])
 
+  useEffect(() => {
+    if (!user?.id) return
+
+    let isActive = true
+
+    getSavedJobs()
+      .then((savedJobs) => {
+        if (!isActive) return
+        setSavedByUser(
+          savedJobs.some(
+            (savedJob) => String(savedJob._id ?? savedJob.id ?? "") === jobId
+          )
+        )
+        setSavedOwnerId(user.id)
+      })
+      .catch((err: unknown) => {
+        console.error("Failed to load saved job status:", err)
+        if (isActive) {
+          setSavedByUser(false)
+          setSavedOwnerId(user.id)
+        }
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [jobId, user?.id])
+
   const salaryText = formatSalaryRange(job?.salary)
   const skillTags = Array.isArray(job?.skills) ? job.skills : []
   const benefitItems = Array.isArray(job?.benefits) ? job.benefits : []
+  const isSaved = Boolean(user?.id) && savedOwnerId === user?.id && savedByUser
 
   const getBenefitIcon = (index: number) => {
     const icons = [HeartPulse, Gift, Laptop, Sparkles]
@@ -176,39 +208,80 @@ function JobDetailContent({ jobId }: { jobId: string }) {
     return <IconComponent className="h-4 w-4 text-neutral-400" />
   }
 
-  const handleApply = async() => {
+  const handleApply = async () => {
     if (!user) {
       const redirectTo = encodeURIComponent(`/browse-jobs/${jobId}`)
       router.push(`/sign-in?redirectTo=${redirectTo}`)
       return
     } else if (user.role === "seeker") {
       const application = {
-        jobId,
+        id: jobId,
+        userId: user.id,
         applicantId: user.id,
-        email: user.email,
+        jobId,
         jobTitle: job?.title || "",
+        jobType: job?.jobType || "Full time",
+        workMode: job?.remoteAllowed ? "Remote" : "On-site",
         companyName: job?.companyName || "",
-        coverLetter: "",
+        location: job?.location || "",
+        status: "Applied" as const,
+        appliedLabel: "Applied",
         appliedAt: new Date().toISOString(),
-        status: "pending" as const,
+        archived: false,
+        coverLetter: "",
+        salary: job?.salary
+          ? `${job.salary.min} - ${job.salary.max}/${job.salary.frequency}`
+          : "",
       }
 
-      const result = await applyToJob(application);
-      if(result.insertedId) {
-        toast.success('application submited successfully');
-        router.push('/browse-jobs')
+      try {
+        const result = await applyToJob(application)
+        if (result.insertedId) {
+          toast.success("Application submitted successfully")
+          router.push("/browse-jobs")
+        } else {
+          toast.error("Could not confirm your application. Please try again.")
+        }
+      } catch (error) {
+        console.error("Failed to submit job application:", error)
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Could not submit your application. Please try again."
+        )
       }
-
     } else {
       console.log("user is not job seeker")
       toast.info("user is not job seeker.")
     }
   }
 
-  const handleBookmark = () => {
+  const handleBookmark = async () => {
+    if (isSessionPending) return
+    if (!user) {
+      const redirectTo = encodeURIComponent(`/browse-jobs/${jobId}`)
+      router.push(`/sign-in?redirectTo=${redirectTo}`)
+      return
+    }
+    if (!job || isSavingBookmark) return
+
     const next = !isSaved
-    setIsSaved(next)
-    toast(next ? "Job saved for this session" : "Removed from bookmarks")
+    setIsSavingBookmark(true)
+    try {
+      const result = await setJobSaved(jobId, next)
+      setSavedByUser(result.saved)
+      setSavedOwnerId(user.id)
+      toast.success(
+        result.saved ? "Job added to saved jobs" : "Job removed from saved jobs"
+      )
+    } catch (err) {
+      console.error("Failed to update saved job:", err)
+      toast.error(
+        err instanceof Error ? err.message : "Could not update saved job"
+      )
+    } finally {
+      setIsSavingBookmark(false)
+    }
   }
 
   if (isLoading) {
@@ -314,10 +387,15 @@ function JobDetailContent({ jobId }: { jobId: string }) {
             <div className="flex shrink-0 items-center gap-2.5 self-end sm:self-center">
               <button
                 type="button"
-                onClick={handleBookmark}
+                onClick={() => void handleBookmark()}
+                disabled={
+                  isSessionPending ||
+                  isSavingBookmark ||
+                  Boolean(user && savedOwnerId !== user.id)
+                }
                 aria-pressed={isSaved}
                 aria-label={isSaved ? "Remove bookmark" : "Save job"}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#16161d] text-neutral-300 transition-colors hover:border-white/20 hover:bg-[#1e1e28] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#16161d] text-neutral-300 transition-colors hover:border-white/20 hover:bg-[#1e1e28] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Bookmark
                   className={`h-4 w-4 ${
