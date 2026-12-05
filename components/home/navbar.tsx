@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
@@ -16,6 +17,20 @@ import {
 } from "@/components/ui/sheet"
 import { Separator } from "@/components/ui/separator"
 import { authClient } from "@/lib/auth-client"
+
+function getDashboardPath(role: string | undefined): string | undefined {
+  if (role === "seeker") {
+    return "/dashboard/seeker"
+  }
+
+  if (role === "recruiter") {
+    return "/dashboard/recruiter"
+  }
+
+  if (role === "admin") {
+    return "/dashboard/admin"
+  }
+}
 
 const navLinks = [
   {
@@ -36,14 +51,29 @@ const navLinks = [
 ]
 
 export function Navbar() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
   const { data: session } = authClient.useSession()
+  const userRole = session?.user?.role
+
+  const dashboardPath = getDashboardPath(userRole)
+  const links = dashboardPath
+    ? [
+        ...navLinks,
+        {
+          href: dashboardPath,
+          label: "Dashboard",
+          active: (p: string) => p.startsWith("/dashboard"),
+        },
+      ]
+    : navLinks
 
   const handleSignOut = async () => {
     try {
       await authClient.signOut()
 
+      setIsMobileMenuOpen(false)
       router.push("/sign-in")
       router.refresh()
     } catch (error) {
@@ -69,7 +99,7 @@ export function Navbar() {
         {/* Desktop Navbar */}
         <nav className="hidden min-w-0 items-center gap-4 rounded-lg border border-white/7 bg-[#1a1a1f] px-4 py-2 lg:flex xl:gap-6 xl:px-6">
           <div className="flex items-center gap-4 xl:gap-5">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -125,7 +155,7 @@ export function Navbar() {
 
         {/* Mobile and Tablet Navbar */}
         <div className="lg:hidden">
-          <Sheet>
+          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger
               render={
                 <Button
@@ -148,13 +178,14 @@ export function Navbar() {
               </SheetHeader>
 
               <nav className="flex flex-col gap-2 px-4">
-                {navLinks.map((link) => (
+                {links.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
                     className={cn(
-                      "rounded-lg px-3 py-3 text-base text-[#ededef] transition-colors hover:bg-white/5",
-                      link.active(pathname) && "bg-white/5 font-bold"
+                      "rounded-lg px-3 py-3 text-base text-[#ededef] transition-colors hover:bg-white/5 hover:text-white",
+                      link.active(pathname) && "bg-white/5 font-semibold"
                     )}
                   >
                     {link.label}
