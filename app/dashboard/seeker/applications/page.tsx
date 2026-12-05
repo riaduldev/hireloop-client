@@ -1,6 +1,12 @@
 "use client"
 
-import React, { Suspense, useCallback, useMemo, useState } from "react"
+import React, {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import {
@@ -24,130 +30,68 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { getApplications } from "@/lib/actions/applications"
+import type { ApplicationData } from "@/types/jobs"
 
 export type ApplicationStatus =
-  | "Applied"
-  | "Review"
-  | "Shortlisted"
-  | "Interview"
-  | "Offered"
-  | "Rejected"
+  "Applied" | "Review" | "Shortlisted" | "Interview" | "Offered" | "Rejected"
 
 export type Application = {
   id: string
+  userId: string
   jobId: string
   jobTitle: string
   jobType: string
-  workMode: "Remote" | "Hybrid" | "On-site"
+  workMode: string
   companyName: string
-  status: ApplicationStatus
+  status:
+    "Applied" | "Review" | "Shortlisted" | "Rejected" | "Offered" | "Interview"
   appliedLabel: string
   appliedAt: string
-  archived?: boolean
-  coverLetter: string
+  archived: boolean
   location: string
   salary: string
+  coverLetter: string
+}
+
+function toApplicationRecord(application: ApplicationData): Application {
+  const statusByApiStatus: Record<string, ApplicationStatus> = {
+    pending: "Applied",
+    reviewed: "Review",
+    accepted: "Offered",
+    rejected: "Rejected",
+
+    applied: "Applied",
+    review: "Review",
+    shortlisted: "Shortlisted",
+    interview: "Interview",
+    offered: "Offered",
+  }
+
+  const appliedDate = new Date(application.appliedAt)
+
+  return {
+    id: `${application.userId}-${application.jobId}-${application.appliedAt}`,
+    userId: application.userId,
+    jobId: application.jobId,
+    jobTitle: application.jobTitle,
+    jobType: "Not specified",
+    workMode: "Not specified",
+    companyName: application.companyName,
+    status:
+      statusByApiStatus[String(application.status).toLowerCase()] ?? "Applied",
+    appliedLabel: Number.isNaN(appliedDate.getTime())
+      ? "Date unavailable"
+      : appliedDate.toLocaleDateString(),
+    appliedAt: application.appliedAt,
+    archived: false,
+    location: "Not specified",
+    salary: "Not specified",
+    coverLetter: application.coverLetter,
+  }
 }
 
 // Future: Replace or hydrate this from your backend API (e.g., GET /api/applications)
-const INITIAL_APPLICATIONS: Application[] = [
-  {
-    id: "1",
-    jobId: "job_1",
-    jobTitle: "Senior Frontend Engineer",
-    jobType: "Full-time",
-    workMode: "Remote",
-    companyName: "Stark Industries",
-    status: "Applied",
-    appliedLabel: "2 hours ago",
-    appliedAt: "2026-12-04",
-    archived: false,
-    location: "Remote",
-    salary: "$145k – $175k",
-    coverLetter:
-      "Dear Hiring Team, I specialize in React, Next.js, and TypeScript with a strong focus on accessible, high-performance interfaces.",
-  },
-  {
-    id: "2",
-    jobId: "job_2",
-    jobTitle: "Product Designer",
-    jobType: "Contract",
-    workMode: "Hybrid",
-    companyName: "Cyberdyne Systems",
-    status: "Review",
-    appliedLabel: "1 day ago",
-    appliedAt: "2026-12-03",
-    archived: false,
-    location: "San Francisco, CA",
-    salary: "$110/hr",
-    coverLetter:
-      "Dear Hiring Team, I enjoy translating complex workflows into clean design systems and intuitive user journeys.",
-  },
-  {
-    id: "3",
-    jobId: "job_3",
-    jobTitle: "Lead Data Scientist",
-    jobType: "Full-time",
-    workMode: "On-site",
-    companyName: "Wayne Enterprises",
-    status: "Shortlisted",
-    appliedLabel: "4 days ago",
-    appliedAt: "2026-11-30",
-    archived: false,
-    location: "Gotham / New York",
-    salary: "$160k – $190k",
-    coverLetter:
-      "Dear Hiring Team, I have extensive experience building production ML pipelines and analytical decision tools.",
-  },
-  {
-    id: "4",
-    jobId: "job_4",
-    jobTitle: "Cloud Architect",
-    jobType: "Full-time",
-    workMode: "Remote",
-    companyName: "Oscorp Tech",
-    status: "Rejected",
-    appliedLabel: "1 week ago",
-    appliedAt: "2026-11-27",
-    archived: false,
-    location: "Remote",
-    salary: "$155k – $180k",
-    coverLetter:
-      "Dear Hiring Team, I am excited about your distributed infrastructure roadmap and multi-region reliability goals.",
-  },
-  {
-    id: "5",
-    jobId: "job_5",
-    jobTitle: "AI Research Engineer",
-    jobType: "Full-time",
-    workMode: "Hybrid",
-    companyName: "Hooli Corp",
-    status: "Offered",
-    appliedLabel: "2 weeks ago",
-    appliedAt: "2026-11-20",
-    archived: false,
-    location: "Palo Alto, CA",
-    salary: "$170k – $205k",
-    coverLetter:
-      "Dear Hiring Team, I am thrilled to share my work on applied LLM tooling, evaluation, and low-latency inference.",
-  },
-  {
-    id: "6",
-    jobId: "job_6",
-    jobTitle: "Full Stack Developer",
-    jobType: "Full-time",
-    workMode: "Remote",
-    companyName: "Acme Cloud",
-    status: "Interview",
-    appliedLabel: "3 weeks ago",
-    appliedAt: "2026-11-12",
-    archived: true,
-    location: "Remote",
-    salary: "$130k – $155k",
-    coverLetter:
-      "Dear Hiring Team, I build end-to-end TypeScript and Node.js applications with clean APIs and database schemas.",
-  },
-]
 
 const ITEMS_PER_PAGE = 5
 
@@ -194,44 +138,62 @@ function ApplicationsContent() {
   const searchParams = useSearchParams()
   const initialQuery = searchParams.get("q") ?? ""
 
-  const [applications, setApplications] =
-    useState<Application[]>(INITIAL_APPLICATIONS)
+  const [applications, setApplications] = useState<Application[]>([])
 
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const [tab, setTab] = useState<"active" | "archived">("active")
   const [searchQuery, setSearchQuery] = useState(initialQuery)
   const [currentPage, setCurrentPage] = useState(1)
   const [selectedApp, setSelectedApp] = useState<Application | null>(null)
 
-  // Future: Hook this function up to your backend endpoint when ready
-  const loadApplications = useCallback(async (showToast = false) => {
-    setIsLoading(true)
-    try {
-      // Example:
-      // const res = await fetch("/api/applications", { cache: "no-store" })
-      // if (!res.ok) throw new Error("Failed to fetch applications")
-      // const data = await res.json()
-      // const list = Array.isArray(data?.applications) ? data.applications : data
-      // setApplications(list)
-      setApplications((prev) => [...prev])
-      if (showToast) {
-        toast.success("Applications synced")
-      }
-    } catch (error) {
-      console.error(error)
-      toast.error("Could not refresh applications")
-    } finally {
-      setIsLoading(false)
-    }
+  const fetchApplications = useCallback(async () => {
+    const applicationsData = await getApplications()
+    return applicationsData.map(toApplicationRecord)
   }, [])
 
+  const loadApplications = useCallback(
+    async (showToast = false) => {
+      setIsLoading(true)
+
+      try {
+        setApplications(await fetchApplications())
+
+        if (showToast) {
+          toast.success("Applications synced")
+        }
+      } catch (error) {
+        console.error(error)
+        toast.error("Could not refresh applications")
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [fetchApplications]
+  )
+
   useEffect(() => {
-    const queryFromUrl = searchParams.get("q") ?? ""
-    if (queryFromUrl !== null) {
-      setSearchQuery(queryFromUrl)
-      setCurrentPage(1)
+    let isActive = true
+
+    fetchApplications()
+      .then((data) => {
+        if (isActive) {
+          setApplications(data)
+        }
+      })
+      .catch((error: unknown) => {
+        console.error(error)
+        toast.error("Could not load applications")
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoading(false)
+        }
+      })
+
+    return () => {
+      isActive = false
     }
-  }, [searchParams])
+  }, [fetchApplications])
 
   // Dynamic KPIs computed from live applications state
   const stats = useMemo(() => {
@@ -253,7 +215,9 @@ function ApplicationsContent() {
       totalApplied > 0 ? Math.round((successfulCount / totalApplied) * 100) : 0
 
     const activeCount = applications.filter((app) => !app.archived).length
-    const archivedCount = applications.filter((app) => Boolean(app.archived)).length
+    const archivedCount = applications.filter((app) =>
+      Boolean(app.archived)
+    ).length
 
     return {
       totalApplied,
@@ -269,7 +233,8 @@ function ApplicationsContent() {
     const q = searchQuery.trim().toLowerCase()
 
     return applications.filter((app) => {
-      const matchesTab = tab === "active" ? !app.archived : Boolean(app.archived)
+      const matchesTab =
+        tab === "active" ? !app.archived : Boolean(app.archived)
       if (!matchesTab) return false
 
       if (!q) return true
@@ -354,7 +319,7 @@ function ApplicationsContent() {
     <div className="flex min-h-screen w-full flex-1 flex-col overflow-x-hidden bg-[#08080c] text-white">
       {/* Top Bar */}
       <header className="flex h-14 w-full items-center justify-between gap-2.5 border-b border-white/[0.07] px-3.5 sm:gap-4 sm:px-6 lg:px-8">
-        <div className="relative min-w-0 flex-1 max-w-[320px]">
+        <div className="relative max-w-[320px] min-w-0 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500" />
           <Input
             value={searchQuery}
@@ -371,7 +336,10 @@ function ApplicationsContent() {
           <button
             type="button"
             aria-label="Refresh applications"
-            onClick={() => loadApplications(true)}
+            onClick={() => {
+              setIsLoading(true)
+              void loadApplications(true)
+            }}
             className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-white/[0.05] hover:text-white"
           >
             <RefreshCw

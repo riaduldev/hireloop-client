@@ -21,12 +21,24 @@ export type Job = {
 
 
 export type ApplicationData = {
+  id: string
+  userId: string
   jobId: string
-  applicantId: string
-  coverLetter: string
   jobTitle: string
+  jobType: string
+  workMode: string
   companyName: string
-  email: string
+  status:
+    | "Applied"
+    | "Review"
+    | "Shortlisted"
+    | "Interview"
+    | "Offered"
+    | "Rejected"
+  appliedLabel: string
   appliedAt: string
-  status: "pending" | "reviewed" | "accepted" | "rejected"
+  archived: boolean
+  location: string
+  salary: string
+  coverLetter: string
 }
