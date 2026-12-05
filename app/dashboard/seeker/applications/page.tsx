@@ -1,9 +1,11 @@
 "use client"
 
-import React, { Suspense, useMemo, useState } from "react"
+import React, { Suspense, useCallback, useMemo, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import {
+  Archive,
+  ArchiveRestore,
   Bell,
   Briefcase,
   Building2,
@@ -13,6 +15,7 @@ import {
   Cpu,
   Download,
   Mail,
+  RefreshCw,
   Search,
   Sparkles,
   X,
@@ -22,14 +25,15 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-type ApplicationStatus =
+export type ApplicationStatus =
   | "Applied"
   | "Review"
   | "Shortlisted"
-  | "Rejected"
+  | "Interview"
   | "Offered"
+  | "Rejected"
 
-type Application = {
+export type Application = {
   id: string
   jobId: string
   jobTitle: string
@@ -45,7 +49,8 @@ type Application = {
   salary: string
 }
 
-const DUMMY_APPLICATIONS: Application[] = [
+// Future: Replace or hydrate this from your backend API (e.g., GET /api/applications)
+const INITIAL_APPLICATIONS: Application[] = [
   {
     id: "1",
     jobId: "job_1",
@@ -133,7 +138,7 @@ const DUMMY_APPLICATIONS: Application[] = [
     jobType: "Full-time",
     workMode: "Remote",
     companyName: "Acme Cloud",
-    status: "Review",
+    status: "Interview",
     appliedLabel: "3 weeks ago",
     appliedAt: "2026-11-12",
     archived: true,
@@ -154,6 +159,8 @@ function getStatusBadgeClass(status: ApplicationStatus) {
       return "border-amber-500/25 bg-amber-500/15 text-amber-300"
     case "Shortlisted":
       return "border-blue-500/25 bg-blue-500/15 text-blue-300"
+    case "Interview":
+      return "border-indigo-500/25 bg-indigo-500/15 text-indigo-300"
     case "Rejected":
       return "border-red-500/25 bg-red-500/15 text-red-400"
     case "Offered":
@@ -173,7 +180,7 @@ export default function ApplicationsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#08080c] px-4 py-12 text-center text-sm text-neutral-400">
+        <div className="flex min-h-screen w-full flex-1 items-center justify-center bg-[#08080c] px-4 py-12 text-sm text-neutral-400">
           Loading applications...
         </div>
       }
@@ -185,17 +192,83 @@ export default function ApplicationsPage() {
 
 function ApplicationsContent() {
   const searchParams = useSearchParams()
-  const initialQuery = searchParams.get("q") || ""
+  const initialQuery = searchParams.get("q") ?? ""
 
+  const [applications, setApplications] =
+    useState<Application[]>(INITIAL_APPLICATIONS)
+
+  const [isLoading, setIsLoading] = useState(false)
   const [tab, setTab] = useState<"active" | "archived">("active")
   const [searchQuery, setSearchQuery] = useState(initialQuery)
   const [currentPage, setCurrentPage] = useState(1)
   const [selectedApp, setSelectedApp] = useState<Application | null>(null)
 
+  // Future: Hook this function up to your backend endpoint when ready
+  const loadApplications = useCallback(async (showToast = false) => {
+    setIsLoading(true)
+    try {
+      // Example:
+      // const res = await fetch("/api/applications", { cache: "no-store" })
+      // if (!res.ok) throw new Error("Failed to fetch applications")
+      // const data = await res.json()
+      // const list = Array.isArray(data?.applications) ? data.applications : data
+      // setApplications(list)
+      setApplications((prev) => [...prev])
+      if (showToast) {
+        toast.success("Applications synced")
+      }
+    } catch (error) {
+      console.error(error)
+      toast.error("Could not refresh applications")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    const queryFromUrl = searchParams.get("q") ?? ""
+    if (queryFromUrl !== null) {
+      setSearchQuery(queryFromUrl)
+      setCurrentPage(1)
+    }
+  }, [searchParams])
+
+  // Dynamic KPIs computed from live applications state
+  const stats = useMemo(() => {
+    const totalApplied = applications.length
+    const shortlistedCount = applications.filter(
+      (app) =>
+        app.status === "Shortlisted" ||
+        app.status === "Interview" ||
+        app.status === "Offered"
+    ).length
+    const interviewsCount = applications.filter(
+      (app) => app.status === "Interview" || app.status === "Shortlisted"
+    ).length
+    const successfulCount = applications.filter(
+      (app) => app.status === "Offered" || app.status === "Shortlisted"
+    ).length
+
+    const successRate =
+      totalApplied > 0 ? Math.round((successfulCount / totalApplied) * 100) : 0
+
+    const activeCount = applications.filter((app) => !app.archived).length
+    const archivedCount = applications.filter((app) => Boolean(app.archived)).length
+
+    return {
+      totalApplied,
+      shortlistedCount,
+      interviewsCount,
+      successRate,
+      activeCount,
+      archivedCount,
+    }
+  }, [applications])
+
   const filteredApplications = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
 
-    return DUMMY_APPLICATIONS.filter((app) => {
+    return applications.filter((app) => {
       const matchesTab = tab === "active" ? !app.archived : Boolean(app.archived)
       if (!matchesTab) return false
 
@@ -206,10 +279,11 @@ function ApplicationsContent() {
         app.companyName.toLowerCase().includes(q) ||
         app.status.toLowerCase().includes(q) ||
         app.jobType.toLowerCase().includes(q) ||
-        app.workMode.toLowerCase().includes(q)
+        app.workMode.toLowerCase().includes(q) ||
+        app.location.toLowerCase().includes(q)
       )
     })
-  }, [tab, searchQuery])
+  }, [applications, tab, searchQuery])
 
   const totalPages = Math.max(
     1,
@@ -230,17 +304,57 @@ function ApplicationsContent() {
     filteredApplications.length
   )
 
+  const handleToggleArchive = (appId: string) => {
+    setApplications((prev) =>
+      prev.map((item) => {
+        if (item.id !== appId) return item
+        const nextArchived = !item.archived
+        toast(
+          nextArchived
+            ? `Archived "${item.jobTitle}"`
+            : `Restored "${item.jobTitle}" to Active`
+        )
+        return { ...item, archived: nextArchived }
+      })
+    )
+    setSelectedApp(null)
+  }
+
   const handleExportPdf = () => {
-    toast.success("Exporting applications summary", {
-      description: `Preparing ${filteredApplications.length} ${tab} application records.`,
+    if (filteredApplications.length === 0) {
+      toast("No applications to export")
+      return
+    }
+
+    const lines = [
+      `My Applications (${tab.toUpperCase()})`,
+      `Generated: ${new Date().toLocaleString()}`,
+      `Total Shown: ${filteredApplications.length}`,
+      "--------------------------------------------------",
+      ...filteredApplications.map(
+        (app, i) =>
+          `${i + 1}. ${app.jobTitle} — ${app.companyName} | ${app.status} | Applied: ${app.appliedAt} | ${app.salary}`
+      ),
+    ].join("\n")
+
+    const blob = new Blob([lines], { type: "text/plain;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `my-applications-${tab}.txt`
+    link.click()
+    URL.revokeObjectURL(url)
+
+    toast.success("Applications report exported", {
+      description: `Downloaded ${filteredApplications.length} ${tab} records.`,
     })
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#08080c] text-white">
+    <div className="flex min-h-screen w-full flex-1 flex-col overflow-x-hidden bg-[#08080c] text-white">
       {/* Top Bar */}
-      <header className="flex h-14 items-center justify-between gap-2.5 border-b border-white/[0.07] px-3.5 sm:gap-4 sm:px-6 lg:px-8">
-        <div className="relative min-w-0 flex-1 max-w-[290px]">
+      <header className="flex h-14 w-full items-center justify-between gap-2.5 border-b border-white/[0.07] px-3.5 sm:gap-4 sm:px-6 lg:px-8">
+        <div className="relative min-w-0 flex-1 max-w-[320px]">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500" />
           <Input
             value={searchQuery}
@@ -256,8 +370,23 @@ function ApplicationsContent() {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <button
             type="button"
+            aria-label="Refresh applications"
+            onClick={() => loadApplications(true)}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`}
+            />
+          </button>
+
+          <button
+            type="button"
             aria-label="Notifications"
-            onClick={() => toast("No new notifications")}
+            onClick={() =>
+              toast(
+                `You have ${stats.interviewsCount} active shortlist/interview updates`
+              )
+            }
             className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-white/[0.05] hover:text-white"
           >
             <Bell className="h-4 w-4" />
@@ -278,8 +407,8 @@ function ApplicationsContent() {
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="mx-auto w-full max-w-7xl px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8">
+      {/* Main Full-Width Content Area */}
+      <main className="w-full flex-1 px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8">
         {/* Title + Active/Archived + Export PDF */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="min-w-0">
@@ -305,7 +434,7 @@ function ApplicationsContent() {
                     : "text-neutral-400 hover:text-neutral-200"
                 }`}
               >
-                Active
+                Active ({stats.activeCount})
               </button>
               <button
                 type="button"
@@ -319,7 +448,7 @@ function ApplicationsContent() {
                     : "text-neutral-400 hover:text-neutral-200"
                 }`}
               >
-                Archived
+                Archived ({stats.archivedCount})
               </button>
             </div>
 
@@ -334,14 +463,14 @@ function ApplicationsContent() {
           </div>
         </div>
 
-        {/* 4 KPI Summary Cards */}
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-4 sm:gap-4">
+        {/* 4 Dynamic KPI Summary Cards */}
+        <div className="mt-5 grid w-full grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-4 sm:gap-4">
           <div className="rounded-xl border border-white/[0.08] bg-[#111117] p-3.5 sm:p-4">
             <p className="text-[11px] font-medium text-neutral-400 sm:text-xs">
               Total Applied
             </p>
             <p className="mt-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
-              24
+              {stats.totalApplied}
             </p>
           </div>
 
@@ -350,7 +479,7 @@ function ApplicationsContent() {
               Shortlisted
             </p>
             <p className="mt-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
-              8
+              {stats.shortlistedCount}
             </p>
           </div>
 
@@ -359,7 +488,7 @@ function ApplicationsContent() {
               Interviews
             </p>
             <p className="mt-2 text-xl font-bold tracking-tight text-amber-400 sm:text-2xl">
-              3
+              {stats.interviewsCount}
             </p>
           </div>
 
@@ -368,14 +497,23 @@ function ApplicationsContent() {
               Success Rate
             </p>
             <p className="mt-2 text-xl font-bold tracking-tight text-emerald-400 sm:text-2xl">
-              12%
+              {stats.successRate}%
             </p>
           </div>
         </div>
 
         {/* Applications Table Card */}
-        <div className="mt-5 overflow-hidden rounded-xl border border-white/[0.08] bg-[#101016]">
-          {paginatedApplications.length === 0 ? (
+        <div className="mt-5 w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#101016]">
+          {isLoading ? (
+            <div className="space-y-3 p-5">
+              {[1, 2, 3].map((row) => (
+                <div
+                  key={row}
+                  className="h-14 animate-pulse rounded-lg bg-white/[0.04]"
+                />
+              ))}
+            </div>
+          ) : paginatedApplications.length === 0 ? (
             <div className="px-4 py-14 text-center">
               <p className="text-sm font-medium text-neutral-200">
                 No {tab} applications found.
@@ -388,14 +526,17 @@ function ApplicationsContent() {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => setSearchQuery("")}
+                    onClick={() => {
+                      setSearchQuery("")
+                      setCurrentPage(1)
+                    }}
                     className="h-8 border-white/15 bg-transparent text-xs text-neutral-200 hover:bg-white/5"
                   >
                     Clear Search
                   </Button>
                 )}
                 <Link
-                  href="/jobs"
+                  href="/browse-jobs"
                   className="inline-flex h-8 items-center rounded-lg bg-white px-4 text-xs font-semibold text-[#09090d] hover:bg-neutral-200"
                 >
                   Browse Jobs
@@ -405,7 +546,7 @@ function ApplicationsContent() {
           ) : (
             <>
               {/* Desktop & Tablet Table View */}
-              <div className="hidden overflow-x-auto md:block">
+              <div className="hidden w-full overflow-x-auto md:block">
                 <table className="w-full border-collapse text-left">
                   <thead>
                     <tr className="border-b border-white/[0.07] text-[11px] font-medium text-neutral-500">
@@ -426,7 +567,7 @@ function ApplicationsContent() {
                           <div className="flex items-center gap-3">
                             <div
                               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] ${
-                                index === 3
+                                app.status === "Rejected"
                                   ? "border-red-500/30 bg-red-500/15"
                                   : "bg-[#16161f]"
                               }`}
@@ -521,13 +662,10 @@ function ApplicationsContent() {
             </>
           )}
 
-          {/* Footer Info + Pagination Controls */}
+          {/* Dynamic Footer Info + Pagination Controls */}
           <div className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.07] px-4 py-3.5 text-xs text-neutral-500 sm:flex-row sm:px-5">
             <p className="text-center sm:text-left">
-              Showing {startIndex}–{endIndex} of{" "}
-              {tab === "active" && !searchQuery
-                ? 24
-                : filteredApplications.length}{" "}
+              Showing {startIndex}–{endIndex} of {filteredApplications.length}{" "}
               applications
             </p>
 
@@ -641,7 +779,26 @@ function ApplicationsContent() {
               </p>
             </div>
 
-            <div className="mt-6 flex justify-end">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleToggleArchive(selectedApp.id)}
+                className="h-9 rounded-lg border-white/15 bg-transparent px-3.5 text-xs font-medium text-neutral-200 hover:bg-white/5 hover:text-white"
+              >
+                {selectedApp.archived ? (
+                  <>
+                    <ArchiveRestore className="mr-1.5 h-3.5 w-3.5" />
+                    Restore to Active
+                  </>
+                ) : (
+                  <>
+                    <Archive className="mr-1.5 h-3.5 w-3.5" />
+                    Archive Application
+                  </>
+                )}
+              </Button>
+
               <Button
                 type="button"
                 onClick={() => setSelectedApp(null)}
