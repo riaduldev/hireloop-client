@@ -7,63 +7,52 @@ import {
   FileText,
   Hexagon,
   TrendingUp,
-} from "lucide-react";
+} from "lucide-react"
 
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card"
 
 const features = [
   {
     icon: Search,
     title: "Smart Search",
-    description:
-      "Find your ideal job with advanced filters.",
+    description: "Find your ideal job with advanced filters.",
   },
   {
     icon: ChartNoAxesCombined,
     title: "Salary Insights",
-    description:
-      "Get real salary data to negotiate confidently.",
+    description: "Get real salary data to negotiate confidently.",
   },
   {
     icon: Building2,
     title: "Top Companies",
-    description:
-      "Apply to vetted companies that are hiring.",
+    description: "Apply to vetted companies that are hiring.",
   },
   {
     icon: Bookmark,
     title: "Saved Jobs",
-    description:
-      "Manage apps & favorites on your dashboard.",
+    description: "Manage apps & favorites on your dashboard.",
   },
   {
     icon: MousePointerClick,
     title: "One-Click Apply",
-    description:
-      "Simplify your job applications for an easier process!",
+    description: "Simplify your job applications for an easier process!",
   },
   {
     icon: FileText,
     title: "Resume Builder",
-    description:
-      "Create professional resumes with modern templates.",
+    description: "Create professional resumes with modern templates.",
   },
   {
     icon: Hexagon,
     title: "Skill-Based Matching",
-    description:
-      "Discover jobs that match your skills and experience.",
+    description: "Discover jobs that match your skills and experience.",
   },
   {
     icon: TrendingUp,
     title: "Career Growth Resources",
-    description:
-      "Boost your career with quick interview tips.",
+    description: "Boost your career with quick interview tips.",
   },
-];
+]
 
 export default function FeaturesSection() {
   return (
@@ -74,14 +63,14 @@ export default function FeaturesSection() {
           <div className="mb-5 flex items-center justify-center gap-4">
             <span className="h-2 w-2 bg-violet-500" />
 
-            <p className="text-sm font-medium uppercase tracking-[0.15em] text-zinc-300 sm:text-base">
+            <p className="text-sm font-medium tracking-[0.15em] text-zinc-300 uppercase sm:text-base">
               Features
             </p>
 
             <span className="h-2 w-2 bg-violet-500" />
           </div>
 
-          <h2 className="text-3xl font-medium leading-tight tracking-tight sm:text-4xl md:text-5xl">
+          <h2 className="text-3xl leading-tight font-medium tracking-tight sm:text-4xl md:text-5xl">
             Everything you need
             <br />
             to succeed
@@ -91,7 +80,7 @@ export default function FeaturesSection() {
         {/* Feature cards */}
         <div className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-10 lg:gap-y-12">
           {features.map((feature) => {
-            const Icon = feature.icon;
+            const Icon = feature.icon
 
             return (
               <Card
@@ -117,10 +106,10 @@ export default function FeaturesSection() {
                   </p>
                 </CardContent>
               </Card>
-            );
+            )
           })}
         </div>
       </div>
     </section>
-  );
+  )
 }

@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
 
 const pricingPlans = [
   {
@@ -34,7 +35,7 @@ const pricingPlans = [
     name: "Growth",
     icon: BarChart3,
     priceMonthly: 17,
-    priceYearly: 12,
+    priceYearly: 153,
     description: "Powerful tools to accelerate your career growth.",
     features: [
       "Everything in Starter",
@@ -49,8 +50,8 @@ const pricingPlans = [
   {
     name: "Premium",
     icon: Zap,
-    priceMonthly: 99,
-    priceYearly: 74,
+    priceMonthly: 29.99,
+    priceYearly: 269.99,
     description: "Advanced tools for ambitious professionals.",
     features: [
       "Everything in Growth",
@@ -237,6 +238,7 @@ export default function PricingSection() {
 
                 {/* Card Footer */}
                 <CardFooter className="mt-auto border-t-0 bg-transparent p-6 pt-0 sm:p-7 sm:pt-0">
+                  <Link href={'/payment'}>
                   <Button
                     type="button"
                     variant="ghost"
@@ -250,6 +252,7 @@ export default function PricingSection() {
 
                     <ArrowRight className="ml-auto h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
                   </Button>
+                  </Link>
                 </CardFooter>
               </Card>
             )

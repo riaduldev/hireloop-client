@@ -23,8 +23,6 @@ import {
 import { getJobById } from "@/lib/api/jobs"
 import { Job } from "@/types/jobs"
 
-
-
 type JobDetailsDialogProps = {
   jobId: string
   open: boolean
@@ -55,9 +53,7 @@ export default function JobDetailsDialog({
       } catch (error) {
         console.error("JOB DETAILS ERROR:", error)
         setError(
-          error instanceof Error
-            ? error.message
-            : "Failed to load job details"
+          error instanceof Error ? error.message : "Failed to load job details"
         )
       } finally {
         setLoading(false)
@@ -98,9 +94,7 @@ export default function JobDetailsDialog({
         {loading ? (
           <div className="flex min-h-[300px] flex-col items-center justify-center gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-[#5c53fe]" />
-            <p className="text-sm text-gray-400">
-              Loading job details...
-            </p>
+            <p className="text-sm text-gray-400">Loading job details...</p>
           </div>
         ) : error ? (
           <div className="flex min-h-[250px] flex-col items-center justify-center gap-3 text-center">
@@ -194,7 +188,7 @@ function DetailItem({
 
       <div className="min-w-0">
         <p className="text-xs text-gray-500">{label}</p>
-        <p className="mt-1 break-words text-sm font-medium capitalize text-gray-200">
+        <p className="mt-1 text-sm font-medium break-words text-gray-200 capitalize">
           {value}
         </p>
       </div>

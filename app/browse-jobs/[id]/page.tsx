@@ -284,7 +284,7 @@ function JobDetailContent({ jobId }: { jobId: string }) {
         return
       }
 
-     const application = {
+      const application = {
         id: jobId,
         userId: user.id,
         applicantId: user.id,

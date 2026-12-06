@@ -84,9 +84,7 @@ export default function JobsPage() {
       return true
     } catch (err) {
       console.error("Delete job error:", err)
-      toast.error(
-        err instanceof Error ? err.message : "Failed to delete job!"
-      )
+      toast.error(err instanceof Error ? err.message : "Failed to delete job!")
       return false
     } finally {
       setDeletingId(null)
@@ -232,9 +230,7 @@ export default function JobsPage() {
                       <div className="flex items-center gap-2">
                         <MapPin className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
                         <span className="truncate">
-                          {job.remoteAllowed
-                            ? "Remote"
-                            : job.location || "N/A"}
+                          {job.remoteAllowed ? "Remote" : job.location || "N/A"}
                         </span>
                       </div>
 
@@ -347,9 +343,7 @@ export default function JobsPage() {
                         </td>
 
                         <td className="px-6 py-4 text-sm whitespace-nowrap text-neutral-300">
-                          {job.remoteAllowed
-                            ? "Remote"
-                            : job.location || "N/A"}
+                          {job.remoteAllowed ? "Remote" : job.location || "N/A"}
                         </td>
 
                         <td className="px-6 py-4 text-sm whitespace-nowrap text-neutral-300">

@@ -1,10 +1,4 @@
-
-import {
-  BriefcaseBusiness,
-  Users,
-  Building2,
-  TrendingUp,
-} from "lucide-react";
+import { BriefcaseBusiness, Users, Building2, TrendingUp } from "lucide-react"
 
 const stats = [
   {
@@ -27,27 +21,24 @@ const stats = [
     number: "95%",
     title: "Success Rate",
   },
-];
+]
 
 export default function JobStats() {
   return (
     <section className="w-full px-0 py-6 text-white sm:px-8 sm:py-8">
       <div className="mx-auto w-full px-4">
-
         {/* Section title */}
         <div className="mx-auto mb-8 max-w-2xl text-center sm:mb-10">
-          <h2 className="text-2xl font-medium leading-snug tracking-tight sm:text-3xl lg:text-4xl">
-            Assisting over{" "}
-            <span className="text-violet-400">15,000</span>{" "}
-            job seekers find their dream positions.
+          <h2 className="text-2xl leading-snug font-medium tracking-tight sm:text-3xl lg:text-4xl">
+            Assisting over <span className="text-violet-400">15,000</span> job
+            seekers find their dream positions.
           </h2>
         </div>
 
         {/* Statistics cards */}
-        <div className="mx-auto w-full grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-
+        <div className="mx-auto grid w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((stat) => {
-            const Icon = stat.icon;
+            const Icon = stat.icon
 
             return (
               <div
@@ -68,16 +59,13 @@ export default function JobStats() {
                     {stat.number}
                   </h3>
 
-                  <p className="mt-1 text-sm text-zinc-400">
-                    {stat.title}
-                  </p>
+                  <p className="mt-1 text-sm text-zinc-400">{stat.title}</p>
                 </div>
               </div>
-            );
+            )
           })}
-
         </div>
       </div>
     </section>
-  );
+  )
 }

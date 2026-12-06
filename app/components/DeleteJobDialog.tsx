@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { useState } from "react"
+import { Trash2 } from "lucide-react"
 
 import {
   AlertDialog,
@@ -12,32 +12,29 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-
-
-
+} from "@/components/ui/alert-dialog"
+import { Button } from "@/components/ui/button"
 
 export default function DeleteJobDialog({
   jobId,
   deletingId,
   onDelete,
 }: {
-  jobId: string;
-  deletingId: string | null;
-  onDelete: (id: string) => Promise<boolean>;
+  jobId: string
+  deletingId: string | null
+  onDelete: (id: string) => Promise<boolean>
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false)
 
-  const isDeleting = deletingId === jobId;
+  const isDeleting = deletingId === jobId
 
   const handleConfirmDelete = async () => {
-    const success = await onDelete(jobId);
+    const success = await onDelete(jobId)
 
     if (success) {
-      setOpen(false);
+      setOpen(false)
     }
-  };
+  }
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
@@ -60,20 +57,16 @@ export default function DeleteJobDialog({
             <Trash2 />
           </AlertDialogMedia>
 
-          <AlertDialogTitle>
-            Delete this job?
-          </AlertDialogTitle>
+          <AlertDialogTitle>Delete this job?</AlertDialogTitle>
 
           <AlertDialogDescription>
-            This action cannot be undone. This job will be
-            permanently deleted from your job listings.
+            This action cannot be undone. This job will be permanently deleted
+            from your job listings.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel variant="outline">
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
 
           <AlertDialogAction
             variant="destructive"
@@ -85,5 +78,5 @@ export default function DeleteJobDialog({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
+  )
 }

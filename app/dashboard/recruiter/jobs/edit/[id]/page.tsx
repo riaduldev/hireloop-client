@@ -32,12 +32,7 @@ import { Button } from "@/components/ui/button"
 import { updateJob } from "@/lib/api/jobs"
 import { Job } from "@/types/jobs"
 
-const jobTypes = [
-  "Full time",
-  "Part time",
-  "Contract",
-  "Internship",
-]
+const jobTypes = ["Full time", "Part time", "Contract", "Internship"]
 
 const categories = [
   { value: "engineering-tech", label: "Engineering & Tech" },
@@ -138,11 +133,7 @@ export default function EditJobPage() {
       salary: {
         ...prev.salary,
         [field]:
-          field === "frequency"
-            ? value
-            : value === ""
-              ? null
-              : Number(value),
+          field === "frequency" ? value : value === "" ? null : Number(value),
       },
     }))
   }
@@ -198,9 +189,7 @@ export default function EditJobPage() {
           <div className="flex min-h-[500px] items-center justify-center">
             <div className="text-center">
               <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-[#5c53fe]" />
-              <p className="text-sm text-neutral-400">
-                Loading job details...
-              </p>
+              <p className="text-sm text-neutral-400">Loading job details...</p>
             </div>
           </div>
         </div>
@@ -237,7 +226,7 @@ export default function EditJobPage() {
   }
 
   return (
-    <section className="min-h-screen bg-[#101010] px-4 pb-20 pt-28 text-white sm:px-6 lg:px-8">
+    <section className="min-h-screen bg-[#101010] px-4 pt-28 pb-20 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         {/* Page Header */}
         <div className="mb-8">
@@ -257,7 +246,7 @@ export default function EditJobPage() {
                   <BriefcaseBusiness size={18} />
                 </span>
 
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#817aff]">
+                <span className="text-xs font-semibold tracking-wider text-[#817aff] uppercase">
                   Recruiter Dashboard
                 </span>
               </div>
@@ -323,7 +312,7 @@ export default function EditJobPage() {
                   </label>
 
                   <div className="relative">
-                    <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+                    <Building2 className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-500" />
 
                     <Input
                       value={job.companyName}
@@ -349,7 +338,7 @@ export default function EditJobPage() {
                       if (value !== null) handleChange("category", value)
                     }}
                   >
-                    <SelectTrigger className="h-12 w-full rounded-xl border-[#292929] bg-[#151515] px-4 text-sm text-neutral-100 data-[placeholder]:text-neutral-500 focus:border-[#5c53fe] focus:ring-[#5c53fe]/20">
+                    <SelectTrigger className="h-12 w-full rounded-xl border-[#292929] bg-[#151515] px-4 text-sm text-neutral-100 focus:border-[#5c53fe] focus:ring-[#5c53fe]/20 data-[placeholder]:text-neutral-500">
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
 
@@ -388,7 +377,9 @@ export default function EditJobPage() {
                               : "border-[#292929] bg-[#191919] text-neutral-400 hover:border-[#5c53fe]/50 hover:text-neutral-100"
                           }`}
                         >
-                          {selected && <CheckCircle2 className="h-4 w-4 shrink-0" />}
+                          {selected && (
+                            <CheckCircle2 className="h-4 w-4 shrink-0" />
+                          )}
                           <span>{type}</span>
                         </button>
                       )
@@ -434,7 +425,7 @@ export default function EditJobPage() {
                   <label className={labelClass}>Application Deadline</label>
 
                   <div className="relative">
-                    <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+                    <CalendarDays className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-500" />
 
                     <Input
                       type="date"
@@ -542,7 +533,7 @@ export default function EditJobPage() {
                       }
                     }}
                   >
-                    <SelectTrigger className="h-12 w-full rounded-xl border-[#292929] bg-[#151515] px-4 text-sm text-neutral-100 data-[placeholder]:text-neutral-500 focus:border-[#5c53fe] focus:ring-[#5c53fe]/20">
+                    <SelectTrigger className="h-12 w-full rounded-xl border-[#292929] bg-[#151515] px-4 text-sm text-neutral-100 focus:border-[#5c53fe] focus:ring-[#5c53fe]/20 data-[placeholder]:text-neutral-500">
                       <SelectValue placeholder="Select frequency" />
                     </SelectTrigger>
 
@@ -606,7 +597,7 @@ export default function EditJobPage() {
                   }
                   rows={6}
                   placeholder="Describe the day-to-day responsibilities, required skills, and expectations..."
-                  className="w-full resize-y rounded-xl border border-[#292929] bg-[#151515] p-4 text-sm leading-relaxed text-neutral-100 outline-none transition-all placeholder:text-neutral-500 focus:border-[#5c53fe] focus:ring-2 focus:ring-[#5c53fe]/15"
+                  className="w-full resize-y rounded-xl border border-[#292929] bg-[#151515] p-4 text-sm leading-relaxed text-neutral-100 transition-all outline-none placeholder:text-neutral-500 focus:border-[#5c53fe] focus:ring-2 focus:ring-[#5c53fe]/15"
                 />
 
                 <p className="mt-2 text-right text-xs text-neutral-400">
