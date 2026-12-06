@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button"
 import { getJobById } from "@/lib/api/jobs"
 import type { Job } from "@/types/jobs"
 import { useSession } from "@/lib/auth-client"
-import { applyToJob } from "@/lib/actions/applications"
+import { applyToJob, getApplicationsCount } from "@/lib/actions/applications"
 import { getSavedJobs, setJobSaved } from "@/lib/actions/jobs"
 
 interface ExtendedJob extends Job {
@@ -111,7 +111,11 @@ function isExtendedJob(value: unknown): value is ExtendedJob {
 
 export default function JobDetailPage() {
   const params = useParams<{ id: string }>()
-  const jobId = params.id
+  const jobId = params?.id ?? ""
+
+  if (!jobId) {
+    return null
+  }
 
   return <JobDetailContent key={jobId} jobId={jobId} />
 }
@@ -124,9 +128,14 @@ function JobDetailContent({ jobId }: { jobId: string }) {
   const [job, setJob] = useState<ExtendedJob | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState("")
+
   const [savedByUser, setSavedByUser] = useState(false)
   const [savedOwnerId, setSavedOwnerId] = useState("")
   const [isSavingBookmark, setIsSavingBookmark] = useState(false)
+
+  const [appliedByUser, setAppliedByUser] = useState(false)
+  const [appliedOwnerId, setAppliedOwnerId] = useState("")
+  const [isApplying, setIsApplying] = useState(false)
 
   useEffect(() => {
     let isActive = true
@@ -174,6 +183,30 @@ function JobDetailContent({ jobId }: { jobId: string }) {
 
     let isActive = true
 
+    getApplicationsCount(`applicantId=${user.id}&jobId=${jobId}`)
+      .then((res) => {
+        if (!isActive) return
+        setAppliedByUser(Boolean(res?.count && res.count > 0))
+        setAppliedOwnerId(user.id)
+      })
+      .catch((err: unknown) => {
+        console.error("Failed to check existing application:", err)
+        if (isActive) {
+          setAppliedByUser(false)
+          setAppliedOwnerId(user.id)
+        }
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [jobId, user?.id])
+
+  useEffect(() => {
+    if (!user?.id) return
+
+    let isActive = true
+
     getSavedJobs()
       .then((savedJobs) => {
         if (!isActive) return
@@ -200,7 +233,10 @@ function JobDetailContent({ jobId }: { jobId: string }) {
   const salaryText = formatSalaryRange(job?.salary)
   const skillTags = Array.isArray(job?.skills) ? job.skills : []
   const benefitItems = Array.isArray(job?.benefits) ? job.benefits : []
+
   const isSaved = Boolean(user?.id) && savedOwnerId === user?.id && savedByUser
+  const hasApplied =
+    Boolean(user?.id) && appliedOwnerId === user?.id && appliedByUser
 
   const getBenefitIcon = (index: number) => {
     const icons = [HeartPulse, Gift, Laptop, Sparkles]
@@ -209,12 +245,46 @@ function JobDetailContent({ jobId }: { jobId: string }) {
   }
 
   const handleApply = async () => {
+    if (isSessionPending || isApplying) return
+
     if (!user) {
       const redirectTo = encodeURIComponent(`/browse-jobs/${jobId}`)
       router.push(`/sign-in?redirectTo=${redirectTo}`)
       return
-    } else if (user.role === "seeker") {
-      const application = {
+    }
+
+    if (user.role !== "seeker") {
+      toast.info("Only job seekers can apply for jobs.")
+      return
+    }
+
+    if (hasApplied) {
+      toast.error("You have already applied for this job.")
+      return
+    }
+
+    setIsApplying(true)
+    try {
+      const existingApplication = await getApplicationsCount(
+        `applicantId=${user.id}&jobId=${jobId}`
+      )
+
+      if (existingApplication.count > 0) {
+        setAppliedByUser(true)
+        setAppliedOwnerId(user.id)
+        toast.error("You have already applied for this job.")
+        return
+      }
+
+      const countResult = await getApplicationsCount(`applicantId=${user.id}`)
+
+      if (countResult.count >= 10) {
+        toast.error("You have reached the maximum limit of 10 jobs.")
+        router.push("/payment")
+        return
+      }
+
+     const application = {
         id: jobId,
         userId: user.id,
         applicantId: user.id,
@@ -234,36 +304,39 @@ function JobDetailContent({ jobId }: { jobId: string }) {
           : "",
       }
 
-      try {
-        const result = await applyToJob(application)
-        if (result.insertedId) {
-          toast.success("Application submitted successfully")
-          router.push("/browse-jobs")
-        } else {
-          toast.error("Could not confirm your application. Please try again.")
-        }
-      } catch (error) {
-        console.error("Failed to submit job application:", error)
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Could not submit your application. Please try again."
-        )
+      const result = await applyToJob(application)
+
+      if (result.insertedId) {
+        setAppliedByUser(true)
+        setAppliedOwnerId(user.id)
+        toast.success("Application submitted successfully!")
+        router.push("/browse-jobs")
+        return
       }
-    } else {
-      console.log("user is not job seeker")
-      toast.info("user is not job seeker.")
+
+      toast.error("Could not confirm your application. Please try again.")
+    } catch (err) {
+      console.error("Failed to submit job application:", err)
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not submit your application. Please try again."
+      )
+    } finally {
+      setIsApplying(false)
     }
   }
 
   const handleBookmark = async () => {
-    if (isSessionPending) return
+    if (isSessionPending || isSavingBookmark) return
+
     if (!user) {
       const redirectTo = encodeURIComponent(`/browse-jobs/${jobId}`)
       router.push(`/sign-in?redirectTo=${redirectTo}`)
       return
     }
-    if (!job || isSavingBookmark) return
+
+    if (!job) return
 
     const next = !isSaved
     setIsSavingBookmark(true)
@@ -323,7 +396,7 @@ function JobDetailContent({ jobId }: { jobId: string }) {
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href="/browse-jobs"
-              className="rounded-lg bg-white px-5 text-xs font-semibold text-[#09090d] hover:bg-neutral-200"
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-white px-5 text-xs font-semibold text-[#09090d] hover:bg-neutral-200"
             >
               Browse All Jobs
             </Link>
@@ -343,7 +416,6 @@ function JobDetailContent({ jobId }: { jobId: string }) {
   return (
     <section className="min-h-screen bg-[#09090d] py-6 text-white sm:py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Subtle Back Link */}
         <div className="mb-4">
           <Link
             href="/browse-jobs"
@@ -354,7 +426,6 @@ function JobDetailContent({ jobId }: { jobId: string }) {
           </Link>
         </div>
 
-        {/* Top Job Summary Header Card */}
         <div className="rounded-2xl border border-white/[0.08] bg-[#111116] p-5 sm:p-6">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div className="flex min-w-0 items-center gap-4">
@@ -383,16 +454,11 @@ function JobDetailContent({ jobId }: { jobId: string }) {
               </div>
             </div>
 
-            {/* Save & Apply Actions */}
             <div className="flex shrink-0 items-center gap-2.5 self-end sm:self-center">
               <button
                 type="button"
                 onClick={() => void handleBookmark()}
-                disabled={
-                  isSessionPending ||
-                  isSavingBookmark ||
-                  Boolean(user && savedOwnerId !== user.id)
-                }
+                disabled={isSessionPending || isSavingBookmark}
                 aria-pressed={isSaved}
                 aria-label={isSaved ? "Remove bookmark" : "Save job"}
                 className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#16161d] text-neutral-300 transition-colors hover:border-white/20 hover:bg-[#1e1e28] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
@@ -406,16 +472,20 @@ function JobDetailContent({ jobId }: { jobId: string }) {
 
               <Button
                 type="button"
-                onClick={handleApply}
-                className="h-10 rounded-lg bg-white px-5 text-xs font-semibold text-[#09090d] transition-colors hover:bg-neutral-200 sm:text-sm"
+                onClick={() => void handleApply()}
+                disabled={hasApplied || isApplying || isSessionPending}
+                className="h-10 rounded-lg bg-white px-5 text-xs font-semibold text-[#09090d] transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
               >
-                Apply Now
+                {hasApplied
+                  ? "Applied"
+                  : isApplying
+                    ? "Applying..."
+                    : "Apply Now"}
               </Button>
             </div>
           </div>
         </div>
 
-        {/* 4 Highlight Stat Cards */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           <div className="rounded-xl border border-white/[0.08] bg-[#111116] p-4">
             <DollarSign className="h-4 w-4 text-neutral-400" />
@@ -458,11 +528,8 @@ function JobDetailContent({ jobId }: { jobId: string }) {
           </div>
         </div>
 
-        {/* Main 2-Column Content Grid */}
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Left Column: Description, Responsibilities, Requirements, Benefits */}
           <div className="rounded-2xl border border-white/[0.08] bg-[#111116] p-5 sm:p-7 lg:col-span-8">
-            {/* Job Description */}
             <div>
               <h2 className="text-base font-bold text-white sm:text-lg">
                 Job Description
@@ -472,7 +539,6 @@ function JobDetailContent({ jobId }: { jobId: string }) {
               </p>
             </div>
 
-            {/* Responsibilities */}
             {Array.isArray(job.responsibilities) &&
               job.responsibilities.length > 0 && (
                 <div className="mt-7 border-t border-white/[0.07] pt-7">
@@ -490,7 +556,6 @@ function JobDetailContent({ jobId }: { jobId: string }) {
                 </div>
               )}
 
-            {/* Requirements & Skill Pills */}
             <div className="mt-7 border-t border-white/[0.07] pt-7">
               <h2 className="text-base font-bold text-white sm:text-lg">
                 Requirements
@@ -526,7 +591,6 @@ function JobDetailContent({ jobId }: { jobId: string }) {
                 )}
             </div>
 
-            {/* Benefits */}
             <div className="mt-7 border-t border-white/[0.07] pt-7">
               <h2 className="text-base font-bold text-white sm:text-lg">
                 Benefits
@@ -552,11 +616,9 @@ function JobDetailContent({ jobId }: { jobId: string }) {
             </div>
           </div>
 
-          {/* Right Column: Company Overview */}
           <aside className="rounded-2xl border border-white/[0.08] bg-[#111116] p-5 sm:p-6 lg:col-span-4">
             <h2 className="text-base font-bold text-white">Company Overview</h2>
 
-            {/* Company Visual Preview */}
             <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.08] bg-gradient-to-br from-[#162126] via-[#0e1418] to-[#0b0c10] p-5">
               <div className="flex aspect-[16/10] flex-col items-center justify-center rounded-lg border border-white/[0.06] bg-black/40 text-center">
                 <Building2 className="h-7 w-7 text-neutral-400" />
@@ -571,7 +633,6 @@ function JobDetailContent({ jobId }: { jobId: string }) {
               </div>
             </div>
 
-            {/* Company Metadata */}
             <dl className="mt-5 space-y-3.5 text-xs">
               <div className="flex items-center justify-between gap-3">
                 <dt className="font-semibold tracking-wider text-neutral-500 uppercase">
@@ -592,7 +653,6 @@ function JobDetailContent({ jobId }: { jobId: string }) {
               </div>
             </dl>
 
-            {/* Visit Website Button */}
             <div className="mt-6">
               {companyWebsite ? (
                 <Link
