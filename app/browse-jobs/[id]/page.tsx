@@ -23,8 +23,9 @@ import { Button } from "@/components/ui/button"
 import { getJobById } from "@/lib/api/jobs"
 import type { Job } from "@/types/jobs"
 import { useSession } from "@/lib/auth-client"
-import { applyToJob, getApplicationsCount } from "@/lib/actions/applications"
+import { applyToJob, getApplicationsCount } from "@/lib/api/applications"
 import { getSavedJobs, setJobSaved } from "@/lib/actions/jobs"
+import { getUserPremiumById } from "@/lib/api/users"
 
 interface ExtendedJob extends Job {
   experience?: string
@@ -277,10 +278,11 @@ function JobDetailContent({ jobId }: { jobId: string }) {
       }
 
       const countResult = await getApplicationsCount(`applicantId=${user.id}`)
+      const premiumResult = await getUserPremiumById(user.id)
 
-      if (countResult.count >= 10) {
+      if (!premiumResult.premium && countResult.count >= 10) {
         toast.error("You have reached the maximum limit of 10 jobs.")
-        router.push("/payment")
+        router.push("/payment?plan=premium&billing=monthly")
         return
       }
 

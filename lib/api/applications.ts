@@ -15,7 +15,7 @@ export const getApplications = async (
   }
 
   const data = await res.json()
-  // যদি ব্যাকএন্ড সরাসরি array দেয় অথবা { data: [...] } আকারে দেয়, দুটোই হ্যান্ডেল করবে
+
   return Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
 }
 
@@ -24,7 +24,6 @@ export async function getApplicationsCount(
 ): Promise<{ count: number }> {
   const applications = await getApplications(query)
 
-  // ব্যাকএন্ড যদি query প্যারামিটার দিয়ে ফিল্টার নাও করে, ফ্রন্টএন্ডে সেফটি ফিল্টার নিশ্চিত করা হলো
   if (query) {
     const params = new URLSearchParams(query)
     const applicantId = params.get("applicantId")

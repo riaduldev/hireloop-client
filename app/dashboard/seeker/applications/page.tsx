@@ -30,7 +30,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { getApplications } from "@/lib/actions/applications"
+import { getApplications } from "@/lib/api/applications"
 import { useSession } from "@/lib/auth-client"
 import type { ApplicationData } from "@/types/jobs"
 

@@ -189,12 +189,14 @@ export default function PricingSection() {
                         ${price}
                       </span>
 
-                      <span className="text-sm text-zinc-500">/month</span>
+                      <span className="text-sm text-zinc-500">
+                        /{billingCycle === "yearly" ? "year" : "month"}
+                      </span>
                     </div>
 
                     {billingCycle === "yearly" && price > 0 && (
                       <p className="mt-2 text-xs text-zinc-500">
-                        Billed annually (${price * 12}/year)
+                        Billed annually (${price}/year)
                       </p>
                     )}
 
@@ -238,20 +240,22 @@ export default function PricingSection() {
 
                 {/* Card Footer */}
                 <CardFooter className="mt-auto border-t-0 bg-transparent p-6 pt-0 sm:p-7 sm:pt-0">
-                  <Link href={'/payment'}>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className={`group/btn h-12 w-full rounded-xl border bg-transparent text-sm font-semibold shadow-none transition-all duration-300 ${
-                      plan.highlighted
-                        ? "border-violet-500/50 text-violet-300 hover:border-violet-400 hover:bg-violet-500/10 hover:text-white"
-                        : "border-zinc-700 text-white hover:border-violet-500/50 hover:bg-transparent hover:text-violet-300"
-                    }`}
+                  <Link
+                    href={`/payment?plan=${plan.name.toLowerCase()}&billing=${billingCycle}`}
                   >
-                    {plan.buttonText}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className={`group/btn h-12 w-full rounded-xl border bg-transparent text-sm font-semibold shadow-none transition-all duration-300 ${
+                        plan.highlighted
+                          ? "border-violet-500/50 text-violet-300 hover:border-violet-400 hover:bg-violet-500/10 hover:text-white"
+                          : "border-zinc-700 text-white hover:border-violet-500/50 hover:bg-transparent hover:text-violet-300"
+                      }`}
+                    >
+                      {plan.buttonText}
 
-                    <ArrowRight className="ml-auto h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
-                  </Button>
+                      <ArrowRight className="ml-auto h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+                    </Button>
                   </Link>
                 </CardFooter>
               </Card>
