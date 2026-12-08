@@ -1,6 +1,7 @@
 export type Job = {
   _id?: string
   id?: string | number
+  userId?: string
   title: string
   companyName: string
   category: string

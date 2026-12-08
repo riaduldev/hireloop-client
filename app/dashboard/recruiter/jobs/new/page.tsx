@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,6 +14,9 @@ import {
 import { ChevronLeft, MapPin, Building2, CalendarIcon } from "lucide-react"
 import { toast } from "sonner"
 import { createJob } from "@/lib/actions/jobs"
+import { useSession } from "@/lib/auth-client"
+import { getJobsCount } from "@/lib/api/jobs"
+import { getUserPremiumById } from "@/lib/api/users"
 
 export type JobFormData = {
   title: string
@@ -61,6 +64,13 @@ function getDefaultDeadline(): string {
 
 export default function NewJobPage() {
   const router = useRouter()
+  const { data: session, isPending } = useSession()
+  const user = session?.user
+  const isRecruiter = user?.role === "recruiter"
+
+  const [jobCount, setJobCount] = useState(0)
+  const [isPremium, setIsPremium] = useState(false)
+  const [usageLoaded, setUsageLoaded] = useState(false)
 
   const [title, setTitle] = useState("")
   const [companyName, setCompanyName] = useState("")
@@ -80,6 +90,38 @@ export default function NewJobPage() {
 
   const [errorMsg, setErrorMsg] = useState("")
   const [loading, setLoading] = useState(false)
+
+  // Load job post usage — recruiters only (mirrors the seeker 10-application limit)
+  useEffect(() => {
+    if (!isRecruiter || !user?.id) return
+
+    const userId = user.id
+    let isMounted = true
+
+    const loadUsage = async () => {
+      try {
+        const [countResult, premiumResult] = await Promise.all([
+          getJobsCount(userId),
+          getUserPremiumById(userId),
+        ])
+
+        if (!isMounted) return
+
+        setJobCount(countResult.count)
+        setIsPremium(Boolean(premiumResult?.premium))
+      } catch (err) {
+        console.error("Failed to load job post usage:", err)
+      } finally {
+        if (isMounted) setUsageLoaded(true)
+      }
+    }
+
+    loadUsage()
+
+    return () => {
+      isMounted = false
+    }
+  }, [isRecruiter, user?.id])
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -133,6 +175,33 @@ export default function NewJobPage() {
       return
     }
 
+    // Wait for the session so the recruiter limit can't be skipped
+    if (isPending) {
+      toast.error("Checking your session. Please try again in a moment.")
+      return
+    }
+
+    // Recruiter job-post limit: 10 free posts, then premium required
+    if (user?.role === "recruiter") {
+      try {
+        const [countResult, premiumResult] = await Promise.all([
+          getJobsCount(user.id),
+          getUserPremiumById(user.id),
+        ])
+
+        if (!premiumResult?.premium && countResult.count >= 10) {
+          toast.error("You have reached the maximum limit of 10 job posts.")
+          router.push("/payment?plan=premium&billing=monthly")
+          return
+        }
+      } catch (err) {
+        console.error("Job post limit verification failed:", err)
+        setErrorMsg("Could not verify your job post limit. Please try again.")
+        toast.error("Could not verify your job post limit. Please try again.")
+        return
+      }
+    }
+
     const jobData: JobFormData = {
       title: title.trim(),
       companyName: companyName.trim(),
@@ -157,7 +226,7 @@ export default function NewJobPage() {
     setLoading(true)
 
     try {
-      const result = await createJob(jobData)
+      const result = await createJob({ ...jobData, userId: user?.id })
 
       if (
         result &&
@@ -208,6 +277,44 @@ export default function NewJobPage() {
                 Fill in the position specification to attract qualified
                 candidates across our platform.
               </p>
+
+              {/* Job post usage — recruiters only */}
+              {isRecruiter && usageLoaded ? (
+                <div className="mt-3 w-full max-w-[240px]">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-neutral-400">
+                      {isPremium ? "Premium plan" : "Free job posts"}
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        isPremium
+                          ? "text-emerald-400"
+                          : jobCount >= 10
+                            ? "text-red-400"
+                            : "text-[#a8a3ff]"
+                      }`}
+                    >
+                      {isPremium ? "Unlimited" : `${jobCount}/10`}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        isPremium
+                          ? "bg-emerald-500"
+                          : jobCount >= 10
+                            ? "bg-red-500"
+                            : "bg-[#5c53fe]"
+                      }`}
+                      style={{
+                        width: isPremium
+                          ? "100%"
+                          : `${Math.min(jobCount, 10) * 10}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             <Button

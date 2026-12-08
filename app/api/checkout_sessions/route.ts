@@ -3,6 +3,9 @@ import { headers } from "next/headers"
 import { stripe } from "@/lib/stripe"
 import { getSession } from "@/lib/core/server"
 
+const STRIPE_PRICE_SEEKER = "price_1UjmLeQsURdU953vjVfi6Hy3"
+const STRIPE_PRICE_RECRUITER = "price_1UkSU6QsURdU953v4UHAuT4q"
+
 export async function POST() {
   const userSession = await getSession()
 
@@ -21,12 +24,17 @@ export async function POST() {
       return NextResponse.json({ error: "Origin not found" }, { status: 400 })
     }
 
+    // Recruiters are charged the recruiter price, everyone else the seeker price
+    const price =
+      userSession.user.role === "recruiter"
+        ? STRIPE_PRICE_RECRUITER
+        : STRIPE_PRICE_SEEKER
+
     // Create Checkout Sessions from body params.
     const session = await stripe.checkout.sessions.create({
       line_items: [
         {
-          // Provide the exact Price ID (for example, price_1234) of the product you want to sell
-          price: "price_1UjmLeQsURdU953vjVfi6Hy3",
+          price,
           quantity: 1,
         },
       ],

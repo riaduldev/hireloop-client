@@ -58,3 +58,26 @@ export const updateJob = async (jobId: string, jobData: Job) => {
 
   return response.json()
 }
+
+export async function getJobsCount(userId: string): Promise<{ count: number }> {
+  const res = await fetch(
+    `${BASE_URL}/jobs?userId=${encodeURIComponent(userId)}`,
+    { cache: "no-store" }
+  )
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch job count")
+  }
+
+  const data = await res.json()
+
+  const list = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.data)
+      ? data.data
+      : Array.isArray(data?.jobs)
+        ? data.jobs
+        : []
+
+  return { count: list.length }
+}
