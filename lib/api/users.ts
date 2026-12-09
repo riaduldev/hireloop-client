@@ -1,5 +1,27 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
 
+export type PublicUserProfile = {
+  name?: string
+  email?: string
+}
+
+export const getUserById = async (userId: string): Promise<PublicUserProfile> => {
+  const res = await fetch(`${BASE_URL}/users/${userId}`, { cache: "no-store" })
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch user profile")
+  }
+
+  const text = await res.text()
+
+  // The API returns an empty body when the user is not found
+  if (!text) {
+    return {}
+  }
+
+  return JSON.parse(text)
+}
+
 export const getUserPremiumById = async (
   userId: string
 ): Promise<{ premium?: boolean }> => {

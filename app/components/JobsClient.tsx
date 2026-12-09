@@ -172,6 +172,11 @@ export default function JobsClient({ recruiterId }: JobsClientProps) {
     setViewOpen(true)
   }
 
+  // Open the applications list for a job
+  const handleViewApplications = (jobId: string) => {
+    router.push(`/dashboard/recruiter/jobs/${jobId}/applications`)
+  }
+
   return (
     <section className="min-h-screen bg-[#0a0a0f] px-4 py-6 text-white sm:px-6 sm:py-8 lg:px-8">
       <div className="mx-auto w-full">
@@ -339,6 +344,17 @@ export default function JobsClient({ recruiterId }: JobsClientProps) {
                       <Button
                         size="sm"
                         variant="outline"
+                        aria-label={`View applications for ${job.title}`}
+                        onClick={() => handleViewApplications(jobId)}
+                        className="h-7 border-white/10 bg-[#1e1e28] px-2 text-xs text-neutral-200 hover:bg-[#5c53fe]/15 hover:text-white"
+                      >
+                        <Users className="mr-1 h-3 w-3" />
+                        Apps
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        variant="outline"
                         aria-label={`Edit ${job.title}`}
                         onClick={() =>
                           router.push(`/dashboard/recruiter/jobs/edit/${jobId}`)
@@ -457,9 +473,14 @@ export default function JobsClient({ recruiterId }: JobsClientProps) {
                           {formatSalary(job.salary)}
                         </td>
 
-                        {/* Applicants / Candidates */}
+                        {/* Applicants / Candidates — clickable link to applications */}
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-300">
+                          <button
+                            type="button"
+                            title={`View applications for ${job.title}`}
+                            onClick={() => handleViewApplications(jobId)}
+                            className="flex items-center gap-1.5 text-xs font-medium text-neutral-300 transition-colors hover:text-white"
+                          >
                             <Users className="h-3.5 w-3.5 text-neutral-500" />
                             <span>
                               {applicantsCount}{" "}
@@ -467,7 +488,7 @@ export default function JobsClient({ recruiterId }: JobsClientProps) {
                                 ? "Candidate"
                                 : "Candidates"}
                             </span>
-                          </div>
+                          </button>
                         </td>
 
                         {/* Status Badge */}
@@ -500,6 +521,18 @@ export default function JobsClient({ recruiterId }: JobsClientProps) {
                         {/* Actions: Update + Delete + View */}
                         <td className="px-5 py-3.5 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1.5">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              title="View Applications"
+                              aria-label={`View applications for ${job.title}`}
+                              onClick={() => handleViewApplications(jobId)}
+                              className="h-8 border-white/10 bg-[#1e1e28] px-2.5 text-xs font-medium text-neutral-200 hover:border-[#5c53fe]/50 hover:bg-[#5c53fe]/15 hover:text-white"
+                            >
+                              <Users className="mr-1.5 h-3.5 w-3.5" />
+                              Apps
+                            </Button>
+
                             <Button
                               size="sm"
                               variant="outline"

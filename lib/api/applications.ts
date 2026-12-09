@@ -19,6 +19,12 @@ export const getApplications = async (
   return Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
 }
 
+export const getApplicationsByJob = async (
+  jobId: string
+): Promise<ApplicationData[]> => {
+  return getApplications(`jobId=${encodeURIComponent(jobId)}`)
+}
+
 export async function getApplicationsCount(
   query?: string
 ): Promise<{ count: number }> {
