@@ -18,6 +18,10 @@ export type Job = {
   responsibilities?: string[]
   qualifications?: string[]
   createdAt?: string
+  status?: string
+  applicantsCount?: number
+  candidatesCount?: number
+  applicationsCount?: number
 }
 
 export type ApplicationData = {

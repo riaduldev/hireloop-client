@@ -21,6 +21,8 @@ import { getUserPremiumById } from "@/lib/api/users"
 export type JobFormData = {
   title: string
   companyName: string
+  companyId?:string
+  recruiterId:string
   category: string
   jobType: string
   remoteAllowed: boolean
@@ -205,6 +207,7 @@ export default function NewJobPage() {
     const jobData: JobFormData = {
       title: title.trim(),
       companyName: companyName.trim(),
+      recruiterId: session?.user.id ?? "",
       category,
       jobType,
       remoteAllowed,
@@ -244,7 +247,7 @@ export default function NewJobPage() {
       router.push("/dashboard/recruiter/jobs")
       router.refresh()
     } catch (error) {
-      console.error("Failed to create job:", error)
+      // console.error("Failed to create job:", error)
       const message =
         error instanceof Error
           ? error.message
