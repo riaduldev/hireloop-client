@@ -5,7 +5,9 @@ export type PublicUserProfile = {
   email?: string
 }
 
-export const getUserById = async (userId: string): Promise<PublicUserProfile> => {
+export const getUserById = async (
+  userId: string
+): Promise<PublicUserProfile> => {
   const res = await fetch(`${BASE_URL}/users/${userId}`, { cache: "no-store" })
 
   if (!res.ok) {

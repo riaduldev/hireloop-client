@@ -24,7 +24,11 @@ export type Job = {
   applicationsCount?: number
 }
 
+export type ApplicationStatus =
+  "Applied" | "Review" | "Shortlisted" | "Interview" | "Offered" | "Rejected"
+
 export type ApplicationData = {
+  _id?: string
   id: string
   userId: string
   applicantId?: string
@@ -33,8 +37,7 @@ export type ApplicationData = {
   jobType: string
   workMode: string
   companyName: string
-  status:
-    "Applied" | "Review" | "Shortlisted" | "Interview" | "Offered" | "Rejected"
+  status: ApplicationStatus
   appliedLabel: string
   appliedAt: string
   archived: boolean

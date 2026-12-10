@@ -1,14 +1,59 @@
-import ApplicationStatusBadge from "@/components/applications/ApplicationStatusBadge"
-import { ApplicationData } from "@/types/jobs"
+import ApplicationStatusBadge, {
+  APPLICATION_STATUSES,
+  getStatusTextClass,
+} from "@/components/applications/ApplicationStatusBadge"
+import { cn } from "@/lib/utils"
+import { ApplicationData, ApplicationStatus } from "@/types/jobs"
 import { PublicUserProfile } from "@/lib/api/users"
 
 interface ApplicantsTableProps {
   applications: ApplicationData[]
   /** Map of applicantId -> public profile (name/email) */
   applicantMap: Record<string, PublicUserProfile>
+  onStatusChange: (applicationId: string, status: ApplicationStatus) => void
+  /** Application currently being saved (disables its control) */
+  updatingId?: string | null
 }
 
-const getInitial = (name?: string) => name?.trim()?.charAt(0)?.toUpperCase() || "?"
+interface StatusSelectProps {
+  application: ApplicationData
+  applicantName: string
+  updating: boolean
+  onStatusChange: (applicationId: string, status: ApplicationStatus) => void
+}
+
+function StatusSelect({
+  application,
+  applicantName,
+  updating,
+  onStatusChange,
+}: StatusSelectProps) {
+  const applicationId = application._id ?? ""
+
+  return (
+    <select
+      aria-label={`Change status for ${applicantName}`}
+      value={application.status}
+      disabled={updating || !applicationId}
+      onChange={(event) =>
+        onStatusChange(applicationId, event.target.value as ApplicationStatus)
+      }
+      className={cn(
+        "cursor-pointer rounded-md border border-white/10 bg-[#20202b] px-2 py-1 text-xs font-medium transition-colors hover:border-[#5c53fe]/50 disabled:cursor-not-allowed disabled:opacity-50",
+        getStatusTextClass(application.status)
+      )}
+    >
+      {APPLICATION_STATUSES.map((status) => (
+        <option key={status} value={status} className="bg-[#20202b] text-white">
+          {status}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+const getInitial = (name?: string) =>
+  name?.trim()?.charAt(0)?.toUpperCase() || "?"
 
 const formatDate = (date?: string) => {
   if (!date) return "N/A"
@@ -26,6 +71,8 @@ const formatDate = (date?: string) => {
 export default function ApplicantsTable({
   applications,
   applicantMap,
+  onStatusChange,
+  updatingId,
 }: ApplicantsTableProps) {
   return (
     <>
@@ -57,7 +104,15 @@ export default function ApplicantsTable({
                   </div>
                 </div>
 
-                <ApplicationStatusBadge status={app.status} />
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                  <ApplicationStatusBadge status={app.status} />
+                  <StatusSelect
+                    application={app}
+                    applicantName={name}
+                    updating={updatingId === String(app._id ?? "")}
+                    onStatusChange={onStatusChange}
+                  />
+                </div>
               </div>
 
               {/* Mini Table Structure */}
@@ -179,9 +234,17 @@ export default function ApplicantsTable({
                     {formatDate(app.appliedAt)}
                   </td>
 
-                  {/* Status */}
+                  {/* Status + recruiter update control */}
                   <td className="px-5 py-3.5 whitespace-nowrap">
-                    <ApplicationStatusBadge status={app.status} />
+                    <div className="flex flex-col items-start gap-1.5">
+                      <ApplicationStatusBadge status={app.status} />
+                      <StatusSelect
+                        application={app}
+                        applicantName={name}
+                        updating={updatingId === String(app._id ?? "")}
+                        onStatusChange={onStatusChange}
+                      />
+                    </div>
                   </td>
                 </tr>
               )

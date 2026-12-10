@@ -1,4 +1,4 @@
-import { ApplicationData } from "@/types/jobs"
+import { ApplicationData, ApplicationStatus } from "@/types/jobs"
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
 
@@ -47,6 +47,28 @@ export async function getApplicationsCount(
   }
 
   return { count: applications.length }
+}
+
+export async function updateApplicationStatus(
+  applicationId: string,
+  status: ApplicationStatus
+) {
+  const res = await fetch(
+    `${BASE_URL}/applications/${encodeURIComponent(applicationId)}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status }),
+    }
+  )
+
+  if (!res.ok) {
+    throw new Error("Failed to update application status")
+  }
+
+  return res.json()
 }
 
 export async function applyToJob(data: ApplicationData) {

@@ -3,12 +3,16 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, Users } from "lucide-react"
+import { toast } from "sonner"
 
 import ApplicantsTable from "@/components/applications/ApplicantsTable"
 import { Button } from "@/components/ui/button"
-import { getApplicationsByJob } from "@/lib/api/applications"
+import {
+  getApplicationsByJob,
+  updateApplicationStatus,
+} from "@/lib/api/applications"
 import { getUserById, PublicUserProfile } from "@/lib/api/users"
-import { ApplicationData } from "@/types/jobs"
+import { ApplicationData, ApplicationStatus } from "@/types/jobs"
 
 interface JobApplicationsClientProps {
   jobId: string
@@ -27,6 +31,7 @@ export default function JobApplicationsClient({
   >({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [updatingId, setUpdatingId] = useState<string | null>(null)
 
   useEffect(() => {
     let isMounted = true
@@ -48,15 +53,17 @@ export default function JobApplicationsClient({
         ]
 
         const entries = await Promise.all(
-          applicantIds.map(async (id): Promise<readonly [string, PublicUserProfile]> => {
-            try {
-              return [id, await getUserById(id)]
-            } catch (err) {
-              // A failed profile lookup should not break the whole page
-              console.error(`Failed to load applicant ${id}:`, err)
-              return [id, {}]
+          applicantIds.map(
+            async (id): Promise<readonly [string, PublicUserProfile]> => {
+              try {
+                return [id, await getUserById(id)]
+              } catch (err) {
+                // A failed profile lookup should not break the whole page
+                console.error(`Failed to load applicant ${id}:`, err)
+                return [id, {}]
+              }
             }
-          })
+          )
         )
 
         if (!isMounted) return
@@ -80,6 +87,42 @@ export default function JobApplicationsClient({
       isMounted = false
     }
   }, [jobId])
+
+  // Optimistically reflect the recruiter's choice, revert if the API rejects it
+  const handleStatusChange = async (
+    applicationId: string,
+    status: ApplicationStatus
+  ) => {
+    const previous = applications.find(
+      (app) => String(app._id ?? "") === applicationId
+    )
+
+    if (!previous || previous.status === status) return
+
+    setUpdatingId(applicationId)
+    setApplications((prev) =>
+      prev.map((app) =>
+        String(app._id ?? "") === applicationId ? { ...app, status } : app
+      )
+    )
+
+    try {
+      await updateApplicationStatus(applicationId, status)
+      toast.success(`Status updated to ${status}`)
+    } catch (err) {
+      console.error("Status update failed:", err)
+      setApplications((prev) =>
+        prev.map((app) =>
+          String(app._id ?? "") === applicationId
+            ? { ...app, status: previous.status }
+            : app
+        )
+      )
+      toast.error("Could not update status. Please try again.")
+    } finally {
+      setUpdatingId(null)
+    }
+  }
 
   return (
     <section className="min-h-screen bg-[#0a0a0f] px-4 py-6 text-white sm:px-6 sm:py-8 lg:px-8">
@@ -154,6 +197,8 @@ export default function JobApplicationsClient({
             <ApplicantsTable
               applications={applications}
               applicantMap={applicantMap}
+              onStatusChange={handleStatusChange}
+              updatingId={updatingId}
             />
           )}
         </div>
