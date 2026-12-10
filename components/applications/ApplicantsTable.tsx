@@ -1,3 +1,5 @@
+import { ChevronDown } from "lucide-react"
+
 import ApplicationStatusBadge, {
   APPLICATION_STATUSES,
   getStatusTextClass,
@@ -31,24 +33,31 @@ function StatusSelect({
   const applicationId = application._id ?? ""
 
   return (
-    <select
-      aria-label={`Change status for ${applicantName}`}
-      value={application.status}
-      disabled={updating || !applicationId}
-      onChange={(event) =>
-        onStatusChange(applicationId, event.target.value as ApplicationStatus)
-      }
-      className={cn(
-        "cursor-pointer rounded-md border border-white/10 bg-[#20202b] px-2 py-1 text-xs font-medium transition-colors hover:border-[#5c53fe]/50 disabled:cursor-not-allowed disabled:opacity-50",
-        getStatusTextClass(application.status)
-      )}
-    >
-      {APPLICATION_STATUSES.map((status) => (
-        <option key={status} value={status} className="bg-[#20202b] text-white">
-          {status}
-        </option>
-      ))}
-    </select>
+    <div className="relative inline-flex items-center">
+      <select
+        aria-label={`Change status for ${applicantName}`}
+        value={application.status}
+        disabled={updating || !applicationId}
+        onChange={(event) =>
+          onStatusChange(applicationId, event.target.value as ApplicationStatus)
+        }
+        className={cn(
+          "cursor-pointer appearance-none rounded-md border border-white/10 bg-[#20202b] py-1.5 pr-7 pl-2.5 text-xs font-medium transition-colors outline-none hover:border-[#5c53fe]/50 focus:border-[#5c53fe]/70 disabled:cursor-not-allowed disabled:opacity-50",
+          getStatusTextClass(application.status)
+        )}
+      >
+        {APPLICATION_STATUSES.map((status) => (
+          <option
+            key={status}
+            value={status}
+            className="bg-[#20202b] text-white"
+          >
+            {status}
+          </option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-neutral-500" />
+    </div>
   )
 }
 
@@ -104,15 +113,7 @@ export default function ApplicantsTable({
                   </div>
                 </div>
 
-                <div className="flex shrink-0 flex-col items-end gap-1.5">
-                  <ApplicationStatusBadge status={app.status} />
-                  <StatusSelect
-                    application={app}
-                    applicantName={name}
-                    updating={updatingId === String(app._id ?? "")}
-                    onStatusChange={onStatusChange}
-                  />
-                </div>
+                <ApplicationStatusBadge status={app.status} />
               </div>
 
               {/* Mini Table Structure */}
@@ -152,6 +153,20 @@ export default function ApplicantsTable({
                     {formatDate(app.appliedAt)}
                   </span>
                 </div>
+
+                <div className="grid grid-cols-[105px_1fr] divide-x divide-white/10 border-t border-white/10">
+                  <span className="bg-[#181820] px-2.5 py-2 font-medium text-neutral-400">
+                    Update Status
+                  </span>
+                  <span className="px-2.5 py-1.5">
+                    <StatusSelect
+                      application={app}
+                      applicantName={name}
+                      updating={updatingId === String(app._id ?? "")}
+                      onStatusChange={onStatusChange}
+                    />
+                  </span>
+                </div>
               </div>
             </div>
           )
@@ -180,6 +195,9 @@ export default function ApplicantsTable({
               </th>
               <th className="px-5 py-3.5 text-xs font-semibold tracking-wider text-neutral-400 uppercase">
                 Status
+              </th>
+              <th className="px-5 py-3.5 text-xs font-semibold tracking-wider text-neutral-400 uppercase">
+                Update Status
               </th>
             </tr>
           </thead>
@@ -234,17 +252,19 @@ export default function ApplicantsTable({
                     {formatDate(app.appliedAt)}
                   </td>
 
-                  {/* Status + recruiter update control */}
+                  {/* Status */}
                   <td className="px-5 py-3.5 whitespace-nowrap">
-                    <div className="flex flex-col items-start gap-1.5">
-                      <ApplicationStatusBadge status={app.status} />
-                      <StatusSelect
-                        application={app}
-                        applicantName={name}
-                        updating={updatingId === String(app._id ?? "")}
-                        onStatusChange={onStatusChange}
-                      />
-                    </div>
+                    <ApplicationStatusBadge status={app.status} />
+                  </td>
+
+                  {/* Recruiter status update */}
+                  <td className="px-5 py-3.5 whitespace-nowrap">
+                    <StatusSelect
+                      application={app}
+                      applicantName={name}
+                      updating={updatingId === String(app._id ?? "")}
+                      onStatusChange={onStatusChange}
+                    />
                   </td>
                 </tr>
               )
