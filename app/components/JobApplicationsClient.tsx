@@ -109,6 +109,7 @@ export default function JobApplicationsClient({
     try {
       await updateApplicationStatus(applicationId, status)
       toast.success(`Status updated to ${status}`)
+      console.log(status);
     } catch (err) {
       console.error("Status update failed:", err)
       setApplications((prev) =>
