@@ -4,6 +4,7 @@ export interface AdminUser {
   email?: string
   role?: string
   premium?: boolean
+  banned?: boolean
   createdAt?: string
   image?: string
 }
@@ -47,13 +48,13 @@ export interface CompanySummary {
   latestJob?: string
 }
 
-
 export type PublicUserProfile = {
   _id?: string
   name?: string
   email?: string
   role?: string
   premium?: boolean
+  banned?: boolean
   createdAt?: string
   image?: string
 }

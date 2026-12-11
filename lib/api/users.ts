@@ -1,12 +1,20 @@
+import { PublicUserProfile } from "@/types/admin"
 
-
-import { PublicUserProfile } from "@/types/admin";
-
+export type { PublicUserProfile } from "@/types/admin"
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
 
+export const getUsers = async (): Promise<PublicUserProfile[]> => {
+  const res = await fetch(`${BASE_URL}/users`, { cache: "no-store" })
 
+  if (!res.ok) {
+    throw new Error("Failed to fetch users")
+  }
 
+  const data = await res.json()
+
+  return Array.isArray(data) ? data : []
+}
 
 export const getUserById = async (
   userId: string

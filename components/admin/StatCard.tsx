@@ -11,11 +11,21 @@ const TONE_CLASSES: Record<StatTone, string> = {
   amber: "bg-amber-500/10 text-amber-400 border-amber-500/25",
 }
 
+type HintTone = "neutral" | "green" | "red" | "amber"
+
+const HINT_TONE_CLASSES: Record<HintTone, string> = {
+  neutral: "text-neutral-500",
+  green: "text-emerald-400",
+  red: "text-red-400",
+  amber: "text-amber-400",
+}
+
 interface StatCardProps {
   label: string
   value: number | string
-  icon: LucideIcon
+  icon?: LucideIcon
   hint?: string
+  hintTone?: HintTone
   tone?: StatTone
 }
 
@@ -24,6 +34,7 @@ export default function StatCard({
   value,
   icon: Icon,
   hint,
+  hintTone = "neutral",
   tone = "violet",
 }: StatCardProps) {
   return (
@@ -38,17 +49,23 @@ export default function StatCard({
           </p>
         </div>
 
-        <div
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-lg border sm:size-10",
-            TONE_CLASSES[tone]
-          )}
-        >
-          <Icon className="size-4 sm:size-5" />
-        </div>
+        {Icon && (
+          <div
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center rounded-lg border sm:size-10",
+              TONE_CLASSES[tone]
+            )}
+          >
+            <Icon className="size-4 sm:size-5" />
+          </div>
+        )}
       </div>
 
-      {hint && <p className="mt-2 text-[11px] text-neutral-500">{hint}</p>}
+      {hint && (
+        <p className={cn("mt-2 text-[11px]", HINT_TONE_CLASSES[hintTone])}>
+          {hint}
+        </p>
+      )}
     </div>
   )
 }

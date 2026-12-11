@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Save, Settings as SettingsIcon } from "lucide-react"
 import { toast } from "sonner"
 
@@ -62,19 +62,20 @@ const TOGGLES: {
 ]
 
 export default function AdminSettingsClient() {
-  const [settings, setSettings] = useState<AdminSettings>(DEFAULT_SETTINGS)
-  const [saved, setSaved] = useState(false)
+  const [settings, setSettings] = useState<AdminSettings>(() => {
+    if (typeof window === "undefined") return DEFAULT_SETTINGS
 
-  useEffect(() => {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY)
-      if (stored) {
-        setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(stored) })
-      }
+      return stored
+        ? { ...DEFAULT_SETTINGS, ...JSON.parse(stored) }
+        : DEFAULT_SETTINGS
     } catch (err) {
       console.error("Failed to load saved settings:", err)
+      return DEFAULT_SETTINGS
     }
-  }, [])
+  })
+  const [saved, setSaved] = useState(false)
 
   const update = <K extends keyof AdminSettings>(
     key: K,
@@ -203,18 +204,14 @@ export default function AdminSettingsClient() {
                     role="switch"
                     aria-checked={settings[toggle.key]}
                     aria-label={toggle.title}
-                    onClick={() =>
-                      update(toggle.key, !settings[toggle.key])
-                    }
+                    onClick={() => update(toggle.key, !settings[toggle.key])}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
                       settings[toggle.key] ? "bg-[#5c53fe]" : "bg-white/15"
                     }`}
                   >
                     <span
                       className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${
-                        settings[toggle.key]
-                          ? "translate-x-6"
-                          : "translate-x-1"
+                        settings[toggle.key] ? "translate-x-6" : "translate-x-1"
                       }`}
                     />
                   </button>
