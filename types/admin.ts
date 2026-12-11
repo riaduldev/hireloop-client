@@ -46,3 +46,14 @@ export interface CompanySummary {
   locations: string[]
   latestJob?: string
 }
+
+
+export type PublicUserProfile = {
+  _id?: string
+  name?: string
+  email?: string
+  role?: string
+  premium?: boolean
+  createdAt?: string
+  image?: string
+}

@@ -11,8 +11,9 @@ import {
   getApplicationsByJob,
   updateApplicationStatus,
 } from "@/lib/api/applications"
-import { getUserById, PublicUserProfile } from "@/lib/api/users"
+import { getUserById} from "@/lib/api/users"
 import { ApplicationData, ApplicationStatus } from "@/types/jobs"
+import { PublicUserProfile } from "@/types/admin"
 
 interface JobApplicationsClientProps {
   jobId: string
