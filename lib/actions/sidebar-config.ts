@@ -6,6 +6,8 @@ import {
   Search,
   Building2,
   Settings,
+  Users,
+  CreditCard,
   type LucideIcon,
 } from "lucide-react"
 
@@ -18,7 +20,14 @@ export interface NavItem {
 }
 
 export const SIDEBAR_NAV_ITEMS: Record<UserRole, NavItem[]> = {
-  admin: [{ title: "Dashboard", url: "/dashboard/admin", icon: LayoutGrid }],
+  admin: [
+    { title: "Dashboard", url: "/dashboard/admin", icon: LayoutGrid },
+    { title: "Users", url: "/dashboard/admin/users", icon: Users },
+    { title: "Companies", url: "/dashboard/admin/companies", icon: Building2 },
+    { title: "Jobs", url: "/dashboard/admin/jobs", icon: Briefcase },
+    { title: "Payments", url: "/dashboard/admin/payments", icon: CreditCard },
+    { title: "Settings", url: "/dashboard/admin/settings", icon: Settings },
+  ],
   recruiter: [
     { title: "Dashboard", url: "/dashboard/recruiter", icon: LayoutGrid },
     {
