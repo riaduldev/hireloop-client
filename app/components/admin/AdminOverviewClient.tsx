@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   ArrowUpRight,
   BriefcaseBusiness,
@@ -11,9 +12,7 @@ import {
 } from "lucide-react"
 
 import AdminBadge, { BadgeTone } from "@/components/admin/AdminBadge"
-import AdminDataTable, {
-  AdminColumn,
-} from "@/components/admin/AdminDataTable"
+import AdminDataTable, { AdminColumn } from "@/components/admin/AdminDataTable"
 import AdminPageHeader from "@/components/admin/AdminPageHeader"
 import AdminStatePanel from "@/components/admin/AdminStatePanel"
 import StatCard from "@/components/admin/StatCard"
@@ -29,6 +28,7 @@ const ROLE_TONES: Record<string, BadgeTone> = {
 }
 
 export default function AdminOverviewClient() {
+  const router = useRouter()
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [error, setError] = useState("")
 
@@ -139,11 +139,7 @@ export default function AdminOverviewClient() {
           description="Platform overview and key metrics."
         />
         <div className="overflow-hidden rounded-xl border border-white/10 bg-[#141418]">
-          <AdminStatePanel
-            icon={Users}
-            title="Loading dashboard..."
-            loading
-          />
+          <AdminStatePanel icon={Users} title="Loading dashboard..." loading />
         </div>
       </section>
     )
@@ -163,7 +159,7 @@ export default function AdminOverviewClient() {
           description="Platform overview and key metrics at a glance."
           action={
             <Button
-              onClick={() => (window.location.href = "/dashboard/admin/users")}
+              onClick={() => router.push("/dashboard/admin/users")}
               className="w-full bg-[#5c53fe] text-white hover:bg-[#4b42e8] sm:w-auto"
             >
               Manage Users
@@ -217,7 +213,9 @@ export default function AdminOverviewClient() {
                 <div key={row.label}>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-neutral-300">{row.label}</span>
-                    <span className="font-semibold text-white">{row.value}</span>
+                    <span className="font-semibold text-white">
+                      {row.value}
+                    </span>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/5">
                     <div
@@ -259,11 +257,7 @@ export default function AdminOverviewClient() {
                 rowKey={(user) => user._id}
               />
             ) : (
-              <AdminStatePanel
-                compact
-                icon={Users}
-                title="No users yet"
-              />
+              <AdminStatePanel compact icon={Users} title="No users yet" />
             )}
           </div>
         </div>
@@ -292,7 +286,11 @@ export default function AdminOverviewClient() {
               rowKey={(job) => job._id}
             />
           ) : (
-            <AdminStatePanel compact icon={BriefcaseBusiness} title="No jobs yet" />
+            <AdminStatePanel
+              compact
+              icon={BriefcaseBusiness}
+              title="No jobs yet"
+            />
           )}
         </div>
       </div>

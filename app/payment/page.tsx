@@ -3,6 +3,7 @@
 import { Suspense, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { ArrowLeft, CreditCard, Lock } from "lucide-react"
+import { toast } from "sonner"
 
 const pricingPlans = {
   starter: {
@@ -47,9 +48,7 @@ const PaymentContent = () => {
 
   useEffect(() => {
     if (canceled === "true") {
-      console.log(
-        "Order canceled. You can continue shopping and try again later."
-      )
+      toast.info("Order canceled. You can try again whenever you're ready.")
     }
   }, [canceled])
 

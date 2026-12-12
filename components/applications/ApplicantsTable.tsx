@@ -6,7 +6,7 @@ import ApplicationStatusBadge, {
 } from "@/components/applications/ApplicationStatusBadge"
 import { cn } from "@/lib/utils"
 import { ApplicationData, ApplicationStatus } from "@/types/jobs"
-import { PublicUserProfile } from "@/lib/api/users"
+import type { PublicUserProfile } from "@/types/admin"
 
 interface ApplicantsTableProps {
   applications: ApplicationData[]

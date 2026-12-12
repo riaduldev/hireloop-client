@@ -11,7 +11,7 @@ import {
   getApplicationsByJob,
   updateApplicationStatus,
 } from "@/lib/api/applications"
-import { getUserById} from "@/lib/api/users"
+import { getUserById } from "@/lib/api/users"
 import { ApplicationData, ApplicationStatus } from "@/types/jobs"
 import { PublicUserProfile } from "@/types/admin"
 
@@ -110,7 +110,6 @@ export default function JobApplicationsClient({
     try {
       await updateApplicationStatus(applicationId, status)
       toast.success(`Status updated to ${status}`)
-      console.log(status);
     } catch (err) {
       console.error("Status update failed:", err)
       setApplications((prev) =>

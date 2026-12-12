@@ -48,7 +48,6 @@ export default function JobDetailsDialog({
         setJob(null)
 
         const result = await getJobById(jobId)
-        console.log("API RESULT:", result)
         setJob(result)
       } catch (error) {
         console.error("JOB DETAILS ERROR:", error)

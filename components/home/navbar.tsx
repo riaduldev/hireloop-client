@@ -16,6 +16,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { Separator } from "@/components/ui/separator"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { authClient } from "@/lib/auth-client"
 
 function getDashboardPath(role: string | undefined): string | undefined {
@@ -58,6 +59,8 @@ export function Navbar() {
   const userRole = session?.user?.role
 
   const dashboardPath = getDashboardPath(userRole)
+  const userInitials =
+    session?.user?.name?.trim().slice(0, 2).toUpperCase() || "?"
   const links = dashboardPath
     ? [
         ...navLinks,
@@ -119,6 +122,16 @@ export function Navbar() {
           <div className="flex shrink-0 items-center gap-3">
             {session?.user ? (
               <>
+                <Avatar className="size-9 shrink-0 border border-white/10">
+                  <AvatarImage
+                    src={session.user.image ?? undefined}
+                    alt={session.user.name}
+                  />
+                  <AvatarFallback className="bg-[#5c53fe]/20 text-xs font-semibold text-white">
+                    {userInitials}
+                  </AvatarFallback>
+                </Avatar>
+
                 <span className="max-w-[120px] truncate text-sm text-[#ededef] text-white xl:max-w-[160px]">
                   {session.user.name}
                 </span>
@@ -196,9 +209,20 @@ export function Navbar() {
 
                 {session?.user ? (
                   <>
-                    <span className="truncate px-3 py-2 text-sm text-white/70">
-                      {session.user.name}
-                    </span>
+                    <div className="flex items-center gap-2.5 px-3 py-2">
+                      <Avatar className="size-9 shrink-0 border border-white/10">
+                        <AvatarImage
+                          src={session.user.image ?? undefined}
+                          alt={session.user.name}
+                        />
+                        <AvatarFallback className="bg-[#5c53fe]/20 text-xs font-semibold text-white">
+                          {userInitials}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="truncate text-sm text-white/70">
+                        {session.user.name}
+                      </span>
+                    </div>
 
                     <button
                       type="button"

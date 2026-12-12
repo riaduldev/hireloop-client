@@ -22,9 +22,9 @@ import {
   type AdminActionResult,
 } from "@/lib/actions/admin-users"
 import { cn } from "@/lib/utils"
-import { getUsers } from "@/lib/api/users"
+
 import type { UserRole } from "@/lib/actions/sidebar-config"
-import { AdminUser } from "@/types/admin"
+import type { AdminUser } from "@/types/admin"
 
 type RoleFilter = "all" | "seeker" | "recruiter" | "admin"
 
@@ -80,44 +80,16 @@ const formatJoinDate = (date?: string) => {
 export default function AdminUsersClient({
   initialUsers,
 }: {
-  /** Users fetched server-side (better-auth listUsers); skips the REST fetch */
-  initialUsers?: AdminUser[]
+  /** Users fetched server-side (better-auth listUsers). */
+  initialUsers: AdminUser[]
 }) {
-  const [users, setUsers] = useState<AdminUser[]>(initialUsers ?? [])
-  const [loading, setLoading] = useState(!initialUsers)
-  const [error, setError] = useState("")
+  const [users, setUsers] = useState<AdminUser[]>(initialUsers)
   const [search, setSearch] = useState("")
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all")
   // Row whose action is in flight (its dropdown is disabled)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [manageRolesOpen, setManageRolesOpen] = useState(false)
   const router = useRouter()
-
-  useEffect(() => {
-    // Server-provided users are already loaded — no client fetch needed
-    if (initialUsers) return
-
-    let isMounted = true
-
-    const load = async () => {
-      try {
-        const data = await getUsers()
-        if (isMounted) {
-          setUsers(data.map((user) => ({ ...user, _id: user._id ?? "" })))
-        }
-      } catch (err) {
-        console.error("Failed to load users:", err)
-        if (isMounted) setError("Failed to load users. Please try again.")
-      } finally {
-        if (isMounted) setLoading(false)
-      }
-    }
-
-    load()
-    return () => {
-      isMounted = false
-    }
-  }, [initialUsers])
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -586,43 +558,20 @@ export default function AdminUsersClient({
         />
 
         {/* Live platform stats */}
-        {!loading && (
-          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((stat) => (
-              <StatCard
-                key={stat.label}
-                label={stat.label}
-                value={stat.value}
-                hint={stat.hint}
-                hintTone={stat.hintTone}
-              />
-            ))}
-          </div>
-        )}
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {stats.map((stat) => (
+            <StatCard
+              key={stat.label}
+              label={stat.label}
+              value={stat.value}
+              hint={stat.hint}
+              hintTone={stat.hintTone}
+            />
+          ))}
+        </div>
 
         <div className="overflow-hidden rounded-xl border border-white/10 bg-[#141418]">
-          {/* States */}
-          {loading && (
-            <AdminStatePanel icon={Users} title="Loading users..." loading />
-          )}
-
-          {!loading && error && (
-            <AdminStatePanel
-              icon={Users}
-              title="Couldn't load users"
-              message={error}
-              action={
-                <Button
-                  onClick={() => window.location.reload()}
-                  className="bg-[#5c53fe] text-white hover:bg-[#4b42e8]"
-                >
-                  Try Again
-                </Button>
-              }
-            />
-          )}
-
-          {!loading && !error && filtered.length === 0 && (
+          {filtered.length === 0 && (
             <AdminStatePanel
               icon={Users}
               title="No users found"
@@ -630,7 +579,7 @@ export default function AdminUsersClient({
             />
           )}
 
-          {!loading && !error && filtered.length > 0 && (
+          {filtered.length > 0 && (
             <AdminDataTable
               columns={columns}
               rows={filtered}

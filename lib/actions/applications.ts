@@ -1,14 +1,12 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
+"use server"
 
+import type { ApplicationStatus } from "@/types/jobs"
 
-export const updateApplicationsStatus = async (id:string, data:{status:string}) => {
-    const response = await fetch(`${BASE_URL}/applications/${id}`, {
-        method:'PATCH',
-        headers:{
-            "Content-Type" : "applications/json"
-        },
-        body:JSON.stringify(data)
-    })
-    return response.json()
+import { updateApplicationStatus as patchApplicationStatus } from "../api/applications"
 
+export const updateApplicationsStatus = async (
+  id: string,
+  data: { status: ApplicationStatus }
+) => {
+  return patchApplicationStatus(id, data.status)
 }

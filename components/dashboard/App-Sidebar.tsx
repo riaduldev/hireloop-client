@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { CSSProperties } from "react"
-import { LogOut } from "lucide-react"
+import { House, LogOut } from "lucide-react"
 
 import {
   Sidebar,
@@ -96,6 +96,18 @@ export function AppSidebar({ role, user, onLogout }: AppSidebarProps) {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  render={
+                    <Link href="/" onClick={() => setOpenMobile(false)} />
+                  }
+                  className="relative h-10 rounded-lg px-3 text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
+                >
+                  <House className="size-4" />
+                  <span>Home</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+
               {navItems.map((item) => {
                 const isActive = item.url === activeUrl
 

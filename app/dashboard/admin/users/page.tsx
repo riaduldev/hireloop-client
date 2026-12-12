@@ -1,5 +1,5 @@
 import AdminUsersClient from "@/app/components/admin/AdminUsersClient"
-import { getUsers } from "@/lib/api/users-server"
+import { getUsers } from "@/lib/actions/better-auth-users"
 import type { AdminUser } from "@/types/admin"
 
 const AdminUsersPage = async () => {

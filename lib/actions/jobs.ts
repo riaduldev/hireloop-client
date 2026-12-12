@@ -1,6 +1,12 @@
-import type { Job } from "@/types/jobs"
+"use server"
 
-const BASE_URL = "/api"
+import { headers } from "next/headers"
+
+import type { Job } from "@/types/jobs"
+import { auth } from "@/lib/auth"
+import { ensureSavedJobsIndex, savedJobsCollection } from "@/lib/saved-jobs"
+import { protectedMutation } from "../core/server"
+
 const JOBS_API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
 ).replace(/\/+$/, "")
@@ -35,59 +41,89 @@ function isJob(value: unknown): value is Job {
   )
 }
 
+/** Resolve the signed-in user id from the request cookies. */
+async function getSignedInUserId() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  return session?.user?.id
+}
+
 export const createJob = async (data: Job) => {
-  const res = await fetch(`${JOBS_API_BASE_URL}/jobs`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  })
+  const api = `${JOBS_API_BASE_URL}/jobs`
 
-  const result: unknown = await res.json().catch(() => null)
+  const res = await protectedMutation(api, "POST", data)
 
   if (!res.ok) {
-    throw new Error(
-      getErrorMessage(result, `Failed to create job (${res.status})`)
-    )
+    throw new Error("Failed to create job")
   }
 
-  if (!isRecord(result) || !result.insertedId) {
-    throw new Error("Jobs API did not confirm that the job was created")
-  }
-
-  return result
+  return res.json()
 }
 
+/** Save or remove a job from the signed-in user's saved list. */
 export const setJobSaved = async (jobId: string, saved: boolean) => {
-  const res = await fetch(`${BASE_URL}/jobs/${encodeURIComponent(jobId)}`, {
-    method: saved ? "PUT" : "DELETE",
-  })
+  const userId = await getSignedInUserId()
 
-  const result: unknown = await res.json().catch(() => null)
-
-  if (!res.ok) {
-    throw new Error(getErrorMessage(result, "Failed to update saved job"))
+  if (!userId) {
+    throw new Error("You must be signed in to save jobs.")
   }
 
-  if (!isRecord(result) || typeof result.saved !== "boolean") {
-    throw new Error("Saved job response was invalid")
+  if (!jobId) {
+    throw new Error("A job id is required.")
   }
 
-  return { saved: result.saved }
+  await ensureSavedJobsIndex()
+
+  if (!saved) {
+    await savedJobsCollection.deleteOne({ userId, jobId })
+    return { saved: false }
+  }
+
+  const response = await fetch(
+    `${JOBS_API_BASE_URL}/jobs/${encodeURIComponent(jobId)}`,
+    { cache: "no-store" }
+  )
+
+  const payload: unknown = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    throw new Error(getErrorMessage(payload, "Failed to load the job"))
+  }
+
+  const jobData =
+    isRecord(payload) && "data" in payload ? payload.data : payload
+
+  if (!isJob(jobData)) {
+    throw new Error("Job service returned invalid job data")
+  }
+
+  await savedJobsCollection.updateOne(
+    { userId, jobId },
+    {
+      $setOnInsert: {
+        userId,
+        jobId,
+        job: jobData,
+        createdAt: new Date(),
+      },
+    },
+    { upsert: true }
+  )
+
+  return { saved: true }
 }
 
+/** All jobs saved by the signed-in user, newest first. */
 export const getSavedJobs = async (): Promise<Job[]> => {
-  const res = await fetch(`${BASE_URL}/jobs/saved`, { cache: "no-store" })
-  const result: unknown = await res.json().catch(() => null)
+  const userId = await getSignedInUserId()
 
-  if (!res.ok) {
-    throw new Error(getErrorMessage(result, "Failed to load saved jobs"))
-  }
+  if (!userId) return []
 
-  if (!Array.isArray(result) || !result.every(isJob)) {
-    throw new Error("Saved jobs response was invalid")
-  }
+  await ensureSavedJobsIndex()
 
-  return result
+  const records = await savedJobsCollection
+    .find({ userId })
+    .sort({ createdAt: -1 })
+    .toArray()
+
+  return records.map((record) => record.job)
 }

@@ -1,22 +1,24 @@
-import { ApplicationData, ApplicationStatus } from "@/types/jobs"
+"use server"
+
+import type { ApplicationData, ApplicationStatus } from "@/types/jobs"
+import { authFetch, protectedMutation } from "../core/server"
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
 
 export const getApplications = async (
   query = ""
 ): Promise<ApplicationData[]> => {
-  const url = query
+  const api = query
     ? `${BASE_URL}/applications?${query}`
     : `${BASE_URL}/applications`
 
-  const res = await fetch(url, { cache: "no-store" })
+  const res = await authFetch(api)
+
   if (!res.ok) {
     throw new Error("Failed to fetch applications")
   }
 
-  const data = await res.json()
-
-  return Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
+  return res.json()
 }
 
 export const getApplicationsByJob = async (
@@ -53,16 +55,9 @@ export async function updateApplicationStatus(
   applicationId: string,
   status: ApplicationStatus
 ) {
-  const res = await fetch(
-    `${BASE_URL}/applications/${encodeURIComponent(applicationId)}`,
-    {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ status }),
-    }
-  )
+  const api = `${BASE_URL}/applications/${encodeURIComponent(applicationId)}`
+
+  const res = await protectedMutation(api, "PATCH", { status })
 
   if (!res.ok) {
     throw new Error("Failed to update application status")
@@ -72,13 +67,9 @@ export async function updateApplicationStatus(
 }
 
 export async function applyToJob(data: ApplicationData) {
-  const res = await fetch(`${BASE_URL}/applications`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  })
+  const api = `${BASE_URL}/applications`
+
+  const res = await protectedMutation(api, "POST", data)
 
   if (!res.ok) {
     throw new Error("Failed to submit job application")
