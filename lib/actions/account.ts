@@ -12,6 +12,39 @@ export type OwnRoleResult =
 const SELF_SERVICE_ROLES = ["seeker", "recruiter"] as const
 const ROLE_SELECTION_WINDOW_MS = 15 * 60 * 1000
 
+/** Update the signed-in user's display name through better-auth. */
+export async function updateOwnName(name: string): Promise<OwnRoleResult> {
+  const trimmedName = name.trim()
+
+  if (!trimmedName) {
+    return { success: false, message: "Name cannot be empty." }
+  }
+
+  await ensureMongoConnection()
+
+  const requestHeaders = await headers()
+  const session = await auth.api.getSession({ headers: requestHeaders })
+
+  if (!session?.user) {
+    return { success: false, message: "You must be signed in first." }
+  }
+
+  try {
+    await auth.api.updateUser({
+      body: { name: trimmedName },
+      headers: requestHeaders,
+    })
+
+    return { success: true }
+  } catch (err) {
+    console.error("Own name update failed:", err)
+    return {
+      success: false,
+      message: "Could not update your name. Please try again.",
+    }
+  }
+}
+
 /**
  * Set the signed-in user's role once, shortly after signup.
  *
