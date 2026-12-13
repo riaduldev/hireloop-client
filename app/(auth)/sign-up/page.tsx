@@ -143,16 +143,16 @@ export default function SignUpPage() {
       const redirectTo = getRedirectTo()
       // The admin plugin owns the `role` field with input disabled, so the
       // chosen role cannot be sent here — it is applied right after signup
-      const { error } = await signUp.email({
+      const { error: signUpError } = await signUp.email({
         name: formData.name.trim(),
         email: formData.email.trim(),
         password: formData.password,
         callbackURL: redirectTo,
       })
 
-      if (error) {
+      if (signUpError) {
         setErrorMsg(
-          error.message || "Could not create account. Please try again."
+          signUpError.message || "Could not create account. Please try again."
         )
         return
       }

@@ -9,14 +9,16 @@ export type OwnRoleResult =
   { success: true } | { success: false; message: string }
 
 const SELF_SERVICE_ROLES = ["seeker", "recruiter"] as const
+const ROLE_SELECTION_WINDOW_MS = 15 * 60 * 1000
 
 /**
- * Set the signed-in user's own role during signup (seeker / recruiter only).
+ * Set the signed-in user's role once, shortly after signup.
  *
  * The admin plugin owns the `role` field with `input: false`, so better-auth
  * rejects any role sent to sign-up. Chosen role is therefore applied right
  * after the account is created, restricted to the signed-in user and to
- * non-privileged roles.
+ * non-privileged roles. The database update is atomic so later calls cannot
+ * change an already-selected role.
  */
 export async function updateOwnRole(role: string): Promise<OwnRoleResult> {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -31,14 +33,29 @@ export async function updateOwnRole(role: string): Promise<OwnRoleResult> {
     return { success: false, message: "Invalid role." }
   }
 
-  if (session.user.role === "admin") {
-    return { success: false, message: "Admin accounts cannot change role." }
-  }
-
   try {
-    await db
-      .collection("user")
-      .updateOne({ _id: new ObjectId(session.user.id) }, { $set: { role } })
+    const result = await db.collection("user").updateOne(
+      {
+        _id: new ObjectId(session.user.id),
+        role: "seeker",
+        roleSelectionCompletedAt: { $exists: false },
+        createdAt: { $gte: new Date(Date.now() - ROLE_SELECTION_WINDOW_MS) },
+      },
+      {
+        $set: {
+          role,
+          roleSelectionCompletedAt: new Date(),
+        },
+      }
+    )
+
+    if (result.matchedCount === 0) {
+      return {
+        success: false,
+        message: "Role selection is only available once, shortly after signup.",
+      }
+    }
+
     return { success: true }
   } catch (err) {
     console.error("Own role update failed:", err)

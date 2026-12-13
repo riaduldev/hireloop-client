@@ -1,12 +1,14 @@
+/** Shared display formatters used across dashboard tables. */
+
 export const formatDate = (date?: string | Date | null) => {
   if (!date) return "N/A"
 
   const parsed = new Date(date)
   if (Number.isNaN(parsed.getTime())) return "N/A"
 
-  return parsed.toLocaleDateString("en-GB", {
-    day: "2-digit",
+  return parsed.toLocaleDateString("en-US", {
     month: "short",
+    day: "numeric",
     year: "numeric",
   })
 }

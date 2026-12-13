@@ -19,7 +19,7 @@ import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { authClient } from "@/lib/auth-client"
 
-function getDashboardPath(role: string | undefined): string | undefined {
+function getDashboardPath(role: string | null | undefined): string | undefined {
   if (role === "seeker") {
     return "/dashboard/seeker"
   }

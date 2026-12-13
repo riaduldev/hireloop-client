@@ -1,6 +1,7 @@
 "use server"
 
 import { headers } from "next/headers"
+import { redirect } from "next/navigation"
 
 import { auth } from "@/lib/auth"
 import type { UserRole } from "@/lib/actions/sidebar-config"
@@ -27,6 +28,22 @@ async function requireAdmin() {
   return { headers: requestHeaders, adminUserId: session.user.id }
 }
 
+/** Admin-only: list users through the Better Auth admin plugin. */
+export async function getUsers() {
+  const admin = await requireAdmin()
+  if (!admin) redirect("/unauthorized")
+
+  return auth.api.listUsers({
+    query: {
+      limit: 100,
+      offset: 0,
+      sortBy: "createdAt",
+      sortDirection: "desc",
+    },
+    headers: admin.headers,
+  })
+}
+
 const toFailure = (err: unknown, fallback: string): AdminActionResult => {
   console.error("Admin user action failed:", err)
   return failure(fallback)
@@ -44,11 +61,8 @@ export async function updateUserRole(
   if (!VALID_ROLES.includes(role)) return failure("Invalid role.")
 
   try {
-    // The plugin types default to "user" | "admin"; this app's roles are the
-    // custom seeker/recruiter/admin additionalField values, which the plugin
-    // accepts as-is at runtime (no fixed roles config).
     await auth.api.setRole({
-      body: { userId, role: role as "admin" | "user" },
+      body: { userId, role },
       headers: admin.headers,
     })
     return { success: true }

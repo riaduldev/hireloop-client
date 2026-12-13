@@ -4,21 +4,20 @@ import { useEffect, useMemo, useState } from "react"
 import { CreditCard } from "lucide-react"
 
 import AdminBadge, { BadgeTone } from "@/components/admin/AdminBadge"
-import AdminDataTable, {
-  AdminColumn,
-} from "@/components/admin/AdminDataTable"
+import AdminDataTable, { AdminColumn } from "@/components/admin/AdminDataTable"
 import AdminPageHeader from "@/components/admin/AdminPageHeader"
 import AdminSearchInput from "@/components/admin/AdminSearchInput"
 import AdminStatePanel from "@/components/admin/AdminStatePanel"
 import { Button } from "@/components/ui/button"
 import { getPayments } from "@/lib/api/admin"
-import { formatDate, getInitials } from "@/lib/admin-utils"
+import { formatDate, getInitials } from "@/lib/format"
 import { PaymentRecord } from "@/types/admin"
 
 type StatusFilter = "all" | "paid" | "other"
 
 const isPaid = (payment: PaymentRecord) =>
-  String(payment.payment_status ?? payment.status ?? "").toLowerCase() === "paid"
+  String(payment.payment_status ?? payment.status ?? "").toLowerCase() ===
+  "paid"
 
 export default function AdminPaymentsClient() {
   const [payments, setPayments] = useState<PaymentRecord[]>([])
@@ -61,8 +60,7 @@ export default function AdminPaymentsClient() {
           .includes(query)
 
       const matchesStatus =
-        statusFilter === "all" ||
-        (statusFilter === "paid") === isPaid(payment)
+        statusFilter === "all" || (statusFilter === "paid") === isPaid(payment)
 
       return matchesSearch && matchesStatus
     })
@@ -135,7 +133,9 @@ export default function AdminPaymentsClient() {
 
         <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-white/10 bg-[#141418] p-4 sm:p-5">
-            <p className="text-xs font-medium text-neutral-400">Total Payments</p>
+            <p className="text-xs font-medium text-neutral-400">
+              Total Payments
+            </p>
             <p className="mt-2 text-2xl font-bold sm:text-3xl">
               {payments.length.toLocaleString()}
             </p>
@@ -185,7 +185,11 @@ export default function AdminPaymentsClient() {
           </div>
 
           {loading && (
-            <AdminStatePanel icon={CreditCard} title="Loading payments..." loading />
+            <AdminStatePanel
+              icon={CreditCard}
+              title="Loading payments..."
+              loading
+            />
           )}
 
           {!loading && error && (

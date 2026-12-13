@@ -21,8 +21,8 @@ import { getUserPremiumById } from "@/lib/api/users"
 export type JobFormData = {
   title: string
   companyName: string
-  companyId?:string
-  recruiterId:string
+  companyId?: string
+  recruiterId: string
   category: string
   jobType: string
   remoteAllowed: boolean
@@ -230,6 +230,21 @@ export default function NewJobPage() {
 
     try {
       const result = await createJob({ ...jobData, userId: user?.id })
+
+      if (
+        result &&
+        typeof result === "object" &&
+        "status" in result &&
+        result.status === 402
+      ) {
+        const message =
+          "error" in result && typeof result.error === "string"
+            ? result.error
+            : "Upgrade to premium to post more jobs."
+        toast.error(message)
+        router.push("/payment?plan=premium&billing=monthly")
+        return
+      }
 
       if (
         result &&

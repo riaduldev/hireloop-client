@@ -4,16 +4,14 @@ import { useEffect, useMemo, useState } from "react"
 import { BriefcaseBusiness, Users } from "lucide-react"
 
 import AdminBadge, { BadgeTone } from "@/components/admin/AdminBadge"
-import AdminDataTable, {
-  AdminColumn,
-} from "@/components/admin/AdminDataTable"
+import AdminDataTable, { AdminColumn } from "@/components/admin/AdminDataTable"
 import AdminPageHeader from "@/components/admin/AdminPageHeader"
 import AdminSearchInput from "@/components/admin/AdminSearchInput"
 import AdminStatePanel from "@/components/admin/AdminStatePanel"
 import { Button } from "@/components/ui/button"
 import { getJobs } from "@/lib/api/jobs"
 import { getUsers } from "@/lib/api/users"
-import { formatDate } from "@/lib/admin-utils"
+import { formatDate } from "@/lib/format"
 import { Job } from "@/types/jobs"
 
 type StatusFilter = "all" | "active" | "expired"
@@ -38,9 +36,9 @@ const formatSalary = (job: Job) => {
 
 export default function AdminJobsClient() {
   const [jobs, setJobs] = useState<Job[]>([])
-  const [recruiterNames, setRecruiterNames] = useState<
-    Record<string, string>
-  >({})
+  const [recruiterNames, setRecruiterNames] = useState<Record<string, string>>(
+    {}
+  )
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [search, setSearch] = useState("")
@@ -130,7 +128,7 @@ export default function AdminJobsClient() {
     {
       header: "Type",
       cell: (job) => (
-        <span className="inline-flex rounded-md border border-white/10 bg-[#20202b] px-2.5 py-1 text-xs capitalize text-neutral-200">
+        <span className="inline-flex rounded-md border border-white/10 bg-[#20202b] px-2.5 py-1 text-xs text-neutral-200 capitalize">
           {job.jobType?.replaceAll("-", " ") || "N/A"}
         </span>
       ),
@@ -141,7 +139,10 @@ export default function AdminJobsClient() {
       cell: (job) => (
         <span className="inline-flex items-center gap-1.5 text-xs text-neutral-300">
           <Users className="size-3.5 text-neutral-500" />
-          {job.applicantsCount ?? job.candidatesCount ?? job.applicationsCount ?? 0}
+          {job.applicantsCount ??
+            job.candidatesCount ??
+            job.applicationsCount ??
+            0}
         </span>
       ),
       hideOnMobile: true,
@@ -159,7 +160,11 @@ export default function AdminJobsClient() {
       header: "Status",
       cell: (job) => {
         const tone: BadgeTone = isExpired(job) ? "neutral" : "emerald"
-        return <AdminBadge tone={tone}>{isExpired(job) ? "Expired" : "Active"}</AdminBadge>
+        return (
+          <AdminBadge tone={tone}>
+            {isExpired(job) ? "Expired" : "Active"}
+          </AdminBadge>
+        )
       },
     },
     {
@@ -212,7 +217,11 @@ export default function AdminJobsClient() {
           </div>
 
           {loading && (
-            <AdminStatePanel icon={BriefcaseBusiness} title="Loading jobs..." loading />
+            <AdminStatePanel
+              icon={BriefcaseBusiness}
+              title="Loading jobs..."
+              loading
+            />
           )}
 
           {!loading && error && (

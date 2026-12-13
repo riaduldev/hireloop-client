@@ -51,12 +51,19 @@ export const createJob = async (data: Job) => {
   const api = `${JOBS_API_BASE_URL}/jobs`
 
   const res = await protectedMutation(api, "POST", data)
+  const result: unknown = await res.json().catch(() => null)
 
   if (!res.ok) {
-    throw new Error("Failed to create job")
+    const message = getErrorMessage(result, "Failed to create job")
+
+    if (res.status === 402) {
+      return { error: message, status: res.status }
+    }
+
+    throw new Error(message)
   }
 
-  return res.json()
+  return result
 }
 
 /** Save or remove a job from the signed-in user's saved list. */

@@ -4,15 +4,13 @@ import { useEffect, useMemo, useState } from "react"
 import { Building2 } from "lucide-react"
 
 import AdminBadge from "@/components/admin/AdminBadge"
-import AdminDataTable, {
-  AdminColumn,
-} from "@/components/admin/AdminDataTable"
+import AdminDataTable, { AdminColumn } from "@/components/admin/AdminDataTable"
 import AdminPageHeader from "@/components/admin/AdminPageHeader"
 import AdminSearchInput from "@/components/admin/AdminSearchInput"
 import AdminStatePanel from "@/components/admin/AdminStatePanel"
 import { Button } from "@/components/ui/button"
 import { getJobs } from "@/lib/api/jobs"
-import { formatDate, getInitials } from "@/lib/admin-utils"
+import { formatDate, getInitials } from "@/lib/format"
 import { CompanySummary } from "@/types/admin"
 import { Job } from "@/types/jobs"
 
@@ -37,7 +35,12 @@ export default function AdminCompaniesClient() {
           const name = job.companyName?.trim() || "Unknown company"
           const entry =
             byCompany.get(name) ??
-            ({ name, jobCount: 0, categories: [], locations: [] } as CompanySummary)
+            ({
+              name,
+              jobCount: 0,
+              categories: [],
+              locations: [],
+            } as CompanySummary)
 
           entry.jobCount += 1
 
@@ -50,7 +53,10 @@ export default function AdminCompaniesClient() {
             entry.locations.push(location)
           }
 
-          if (job.createdAt && (!entry.latestJob || job.createdAt > entry.latestJob)) {
+          if (
+            job.createdAt &&
+            (!entry.latestJob || job.createdAt > entry.latestJob)
+          ) {
             entry.latestJob = job.createdAt
           }
 
@@ -106,7 +112,9 @@ export default function AdminCompaniesClient() {
     },
     {
       header: "Jobs",
-      cell: (company) => <AdminBadge tone="violet">{company.jobCount}</AdminBadge>,
+      cell: (company) => (
+        <AdminBadge tone="violet">{company.jobCount}</AdminBadge>
+      ),
     },
     {
       header: "Categories",
@@ -148,7 +156,8 @@ export default function AdminCompaniesClient() {
               placeholder="Search company, category or location..."
             />
             <p className="text-xs text-neutral-400">
-              {filtered.length} {filtered.length === 1 ? "company" : "companies"}
+              {filtered.length}{" "}
+              {filtered.length === 1 ? "company" : "companies"}
             </p>
           </div>
 

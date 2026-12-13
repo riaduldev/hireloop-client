@@ -1,5 +1,6 @@
 "use server"
 
+import { toJobList } from "@/lib/job-utils"
 import type { Job } from "@/types/jobs"
 
 import { protectedMutation } from "../core/server"
@@ -68,13 +69,5 @@ export async function getJobsCount(userId: string): Promise<{ count: number }> {
 
   const data = await res.json()
 
-  const list = Array.isArray(data)
-    ? data
-    : Array.isArray(data?.data)
-      ? data.data
-      : Array.isArray(data?.jobs)
-        ? data.jobs
-        : []
-
-  return { count: list.length }
+  return { count: toJobList(data).length }
 }

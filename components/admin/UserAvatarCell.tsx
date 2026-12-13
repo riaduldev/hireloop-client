@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils"
-import { getInitials } from "@/lib/admin-utils"
+import { getInitials } from "@/lib/format"
 
 interface UserAvatarCellProps {
   name?: string

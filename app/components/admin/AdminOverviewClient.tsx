@@ -18,7 +18,7 @@ import AdminStatePanel from "@/components/admin/AdminStatePanel"
 import StatCard from "@/components/admin/StatCard"
 import { Button } from "@/components/ui/button"
 import { getAdminStats } from "@/lib/api/admin"
-import { formatDate, getInitials } from "@/lib/admin-utils"
+import { formatDate, getInitials } from "@/lib/format"
 import { AdminStats, AdminUser } from "@/types/admin"
 
 const ROLE_TONES: Record<string, BadgeTone> = {
