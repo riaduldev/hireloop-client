@@ -1,20 +1,21 @@
 "use server"
 
+import { API_BASE_URL } from "@/lib/api-config"
 import { toJobList } from "@/lib/job-utils"
 import type { Job } from "@/types/jobs"
 
 import { protectedMutation } from "../core/server"
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
-
 export const getJobs = async (query = "") => {
-  const res = await fetch(`${BASE_URL}/jobs?${query}`, { cache: "no-store" })
+  const res = await fetch(`${API_BASE_URL}/jobs?${query}`, {
+    cache: "no-store",
+  })
   return res.json()
 }
 
 export const deleteJob = async (id: string) => {
   const res = await protectedMutation(
-    `${BASE_URL}/jobs/${encodeURIComponent(id)}`,
+    `${API_BASE_URL}/jobs/${encodeURIComponent(id)}`,
     "DELETE"
   )
 
@@ -30,7 +31,7 @@ export const deleteJob = async (id: string) => {
 }
 
 export const getJobById = async (id: string) => {
-  const res = await fetch(`${BASE_URL}/jobs/${encodeURIComponent(id)}`, {
+  const res = await fetch(`${API_BASE_URL}/jobs/${encodeURIComponent(id)}`, {
     cache: "no-store",
   })
 
@@ -45,7 +46,7 @@ export const getJobById = async (id: string) => {
 
 export const updateJob = async (jobId: string, jobData: Job) => {
   const res = await protectedMutation(
-    `${BASE_URL}/jobs/${encodeURIComponent(jobId)}`,
+    `${API_BASE_URL}/jobs/${encodeURIComponent(jobId)}`,
     "PATCH",
     jobData
   )
@@ -59,7 +60,7 @@ export const updateJob = async (jobId: string, jobData: Job) => {
 
 export async function getJobsCount(userId: string): Promise<{ count: number }> {
   const res = await fetch(
-    `${BASE_URL}/jobs?userId=${encodeURIComponent(userId)}`,
+    `${API_BASE_URL}/jobs?userId=${encodeURIComponent(userId)}`,
     { cache: "no-store" }
   )
 

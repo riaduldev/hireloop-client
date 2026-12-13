@@ -1,13 +1,13 @@
 "use server"
 
-import { protectedMutation } from "../core/server"
+import { API_BASE_URL } from "@/lib/api-config"
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
+import { protectedMutation } from "../core/server"
 
 /** Verify a completed Stripe checkout for the signed-in user. */
 export const checkoutVerify = async (sessionId: string) => {
   const res = await protectedMutation(
-    `${BASE_URL}/payments/checkout-verify`,
+    `${API_BASE_URL}/payments/checkout-verify`,
     "POST",
     { sessionId }
   )

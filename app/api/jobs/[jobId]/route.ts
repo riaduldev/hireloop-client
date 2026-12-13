@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server"
 
+import { API_BASE_URL } from "@/lib/api-config"
 import { auth } from "@/lib/auth"
 import { ensureSavedJobsIndex, savedJobsCollection } from "@/lib/saved-jobs"
 import type { Job } from "@/types/jobs"
-
-const JOBS_API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
-).replace(/\/+$/, "")
 
 type RouteContext = {
   params: Promise<{ jobId: string }>
@@ -56,7 +53,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
     }
 
     const response = await fetch(
-      `${JOBS_API_BASE_URL}/jobs/${encodeURIComponent(jobId)}`,
+      `${API_BASE_URL}/jobs/${encodeURIComponent(jobId)}`,
       { cache: "no-store" }
     )
     if (!response.ok) {

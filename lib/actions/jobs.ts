@@ -3,13 +3,12 @@
 import { headers } from "next/headers"
 
 import type { Job } from "@/types/jobs"
+import { API_BASE_URL } from "@/lib/api-config"
 import { auth } from "@/lib/auth"
 import { ensureSavedJobsIndex, savedJobsCollection } from "@/lib/saved-jobs"
 import { protectedMutation } from "../core/server"
 
-const JOBS_API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
-).replace(/\/+$/, "")
+const JOBS_API_BASE_URL = API_BASE_URL
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null

@@ -1,16 +1,15 @@
 "use server"
 
+import { API_BASE_URL } from "@/lib/api-config"
 import type { ApplicationData, ApplicationStatus } from "@/types/jobs"
 import { authFetch, protectedMutation } from "../core/server"
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
 
 export const getApplications = async (
   query = ""
 ): Promise<ApplicationData[]> => {
   const api = query
-    ? `${BASE_URL}/applications?${query}`
-    : `${BASE_URL}/applications`
+    ? `${API_BASE_URL}/applications?${query}`
+    : `${API_BASE_URL}/applications`
 
   const res = await authFetch(api)
 
@@ -55,7 +54,7 @@ export async function updateApplicationStatus(
   applicationId: string,
   status: ApplicationStatus
 ) {
-  const api = `${BASE_URL}/applications/${encodeURIComponent(applicationId)}`
+  const api = `${API_BASE_URL}/applications/${encodeURIComponent(applicationId)}`
 
   const res = await protectedMutation(api, "PATCH", { status })
 
@@ -67,7 +66,7 @@ export async function updateApplicationStatus(
 }
 
 export async function applyToJob(data: ApplicationData) {
-  const api = `${BASE_URL}/applications`
+  const api = `${API_BASE_URL}/applications`
 
   const res = await protectedMutation(api, "POST", data)
 

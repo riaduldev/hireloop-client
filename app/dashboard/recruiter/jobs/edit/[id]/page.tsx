@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 
-import { updateJob } from "@/lib/api/jobs"
+import { getJobById, updateJob } from "@/lib/api/jobs"
 import { Job } from "@/types/jobs"
 
 const jobTypes = ["Full time", "Part time", "Contract", "Internship"]
@@ -80,15 +80,7 @@ export default function EditJobPage() {
         setIsLoading(true)
         setError(null)
 
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_BASE_URL}/jobs/${jobId}`
-        )
-
-        const result = await res.json()
-
-        if (!res.ok) {
-          throw new Error(result.message || "Failed to load job")
-        }
+        const result = await getJobById(jobId)
 
         const fetchedJob = result.job || result
 

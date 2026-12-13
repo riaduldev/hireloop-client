@@ -1,13 +1,12 @@
 "use server"
 
+import { API_BASE_URL } from "@/lib/api-config"
 import type { AdminStats, PaymentRecord } from "@/types/admin"
 
 import { authFetch } from "../core/server"
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
-
 const fetchJson = async <T>(path: string): Promise<T> => {
-  const res = await authFetch(`${BASE_URL}${path}`)
+  const res = await authFetch(`${API_BASE_URL}${path}`)
 
   if (!res.ok) {
     throw new Error(`Failed to fetch ${path}`)
