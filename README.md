@@ -33,6 +33,16 @@ The platform provides dedicated dashboards for different user roles, allowing jo
 
 HireLoop aims to make recruitment more accessible, organized, and efficient.
 
+## 🔑 Demo Login Credentials
+
+Want to test the platform without creating a new account? Use the following demo accounts to explore the **Job Seeker**, **Recruiter**, and **Admin** dashboards on the [Live Website](https://hireloop-client-ruby.vercel.app/):
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Job Seeker** | `seeker@hireloop.com` | `Seeker@123` |
+| **Recruiter** | `recruiter@hireloop.com` | `Recruiter@123` |
+| **Admin** | `admin@hireloop.com` | `Admin@123` |
+
 ## ✨ Key Features
 
 ### 👨‍💻 Job Seeker
