@@ -4,6 +4,7 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { auth } from "@/lib/auth"
+import { ensureMongoConnection } from "@/lib/mongo"
 import type { UserRole } from "@/lib/actions/sidebar-config"
 
 export type AdminActionResult =
@@ -18,6 +19,8 @@ const failure = (message: string): AdminActionResult => ({
 
 /** Fail closed: resolves the signed-in admin, or null for anyone else */
 async function requireAdmin() {
+  await ensureMongoConnection()
+
   const requestHeaders = await headers()
   const session = await auth.api.getSession({ headers: requestHeaders })
 

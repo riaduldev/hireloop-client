@@ -5,6 +5,7 @@ import { headers } from "next/headers"
 import type { Job } from "@/types/jobs"
 import { API_BASE_URL } from "@/lib/api-config"
 import { auth } from "@/lib/auth"
+import { ensureMongoConnection } from "@/lib/mongo"
 import { ensureSavedJobsIndex, savedJobsCollection } from "@/lib/saved-jobs"
 import { protectedMutation } from "../core/server"
 
@@ -42,6 +43,8 @@ function isJob(value: unknown): value is Job {
 
 /** Resolve the signed-in user id from the request cookies. */
 async function getSignedInUserId() {
+  await ensureMongoConnection()
+
   const session = await auth.api.getSession({ headers: await headers() })
   return session?.user?.id
 }

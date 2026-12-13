@@ -3,7 +3,8 @@
 import { headers } from "next/headers"
 import { ObjectId } from "mongodb"
 
-import { auth, db } from "@/lib/auth"
+import { auth } from "@/lib/auth"
+import { db, ensureMongoConnection } from "@/lib/mongo"
 
 export type OwnRoleResult =
   { success: true } | { success: false; message: string }
@@ -21,6 +22,8 @@ const ROLE_SELECTION_WINDOW_MS = 15 * 60 * 1000
  * change an already-selected role.
  */
 export async function updateOwnRole(role: string): Promise<OwnRoleResult> {
+  await ensureMongoConnection()
+
   const session = await auth.api.getSession({ headers: await headers() })
 
   if (!session?.user) {
@@ -68,6 +71,8 @@ export async function updateOwnRole(role: string): Promise<OwnRoleResult> {
 
 /** Set the signed-in user's own profile image URL (after an ImgBB upload) */
 export async function updateOwnImage(imageUrl: string): Promise<OwnRoleResult> {
+  await ensureMongoConnection()
+
   const session = await auth.api.getSession({ headers: await headers() })
 
   if (!session?.user) {

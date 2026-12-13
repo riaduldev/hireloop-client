@@ -2,10 +2,13 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { auth } from "@/lib/auth"
+import { ensureMongoConnection } from "@/lib/mongo"
 
 /** Server-only auth helpers. Never import this module from a Client Component. */
 
 export const getSession = async () => {
+  await ensureMongoConnection()
+
   return auth.api.getSession({
     headers: await headers(),
   })

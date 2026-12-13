@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { API_BASE_URL } from "@/lib/api-config"
-import { db } from "@/lib/auth"
+import { db, ensureMongoConnection } from "@/lib/mongo"
 
 // Never prerender this at build time: it must check the live deployment.
 export const dynamic = "force-dynamic"
@@ -14,6 +14,7 @@ export async function GET() {
   }
 
   try {
+    await ensureMongoConnection()
     await db.command({ ping: 1 })
     checks.mongodb = "ok"
   } catch (error) {

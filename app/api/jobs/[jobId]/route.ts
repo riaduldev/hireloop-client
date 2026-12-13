@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 
 import { API_BASE_URL } from "@/lib/api-config"
 import { auth } from "@/lib/auth"
+import { ensureMongoConnection } from "@/lib/mongo"
 import { ensureSavedJobsIndex, savedJobsCollection } from "@/lib/saved-jobs"
 import type { Job } from "@/types/jobs"
 
@@ -33,6 +34,8 @@ function isJob(value: unknown): value is Job {
 }
 
 async function getSignedInUserId(request: Request) {
+  await ensureMongoConnection()
+
   const session = await auth.api.getSession({ headers: request.headers })
   return session?.user.id
 }
