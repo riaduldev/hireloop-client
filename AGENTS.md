@@ -12,13 +12,15 @@ This is a Next.js 16 app (app router) with better-auth, Tailwind CSS v4, and sha
 | `npm run lint` | Run ESLint |
 | `npm run format` | Format with Prettier (`**/*.{ts,tsx}`) |
 | `npm run typecheck` | Run TypeScript check (`tsc --noEmit`) |
+| `npm run build` | Build for production |
 
 ## Project structure
 
 - `app/` — Next.js app router pages and API routes
 - `components/` — React components (ui/, navbar, theme-provider, etc.)
-- `lib/` — Utilities: `auth-client.ts`, `auth.ts`, `utils.ts`
-- `.env` — Required vars: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `MONGO_DB_URI`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXT_PUBLIC_BETTER_AUTH_URL`
+- `lib/` — Utilities: `auth-client.ts`, `auth.ts`, `utils.ts`, `api/company.ts`, `api/jobs.ts`, `api/users.ts`
+- `types/` — TypeScript type definitions including `company.ts`
+- `.env` — Required vars: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `MONGO_DB_URI`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXT_PUBLIC_BETTER_AUTH_URL`, `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_IMGBB_API_KEY`
 
 ## Key conventions
 
@@ -27,6 +29,11 @@ This is a Next.js 16 app (app router) with better-auth, Tailwind CSS v4, and sha
 - **Theme**: `ThemeProvider` in `components/theme-provider` enables system theme with ⌘D / Ctrl+D hotkey to toggle.
 - **cn()**: Merges Tailwind classes from the `cn` package. Always use for variant/size classes.
 - **Fonts**: Geist/Manrope/Space_Mono loaded via `next/font/google` in `app/layout.tsx`.
+- **Company profile**: `types/company.ts` defines `CompanyProfile` interface and `PublicCompanySummary` type. `lib/api/company.ts` provides `getCompanyProfile()` and `upsertCompanyProfile()` server actions.
+- **Company auto-fill**: When opening "Post a Job" page, recruiter's company profile is fetched and `companyName`/`location` are pre-filled from profile data, with "Pre-filled from your Company Profile" badge linking to `/dashboard/recruiter/company`.
+- **About the Company card**: In job details page (`app/browse-jobs/[id]/page.tsx`), company profile is fetched via `getCompanyProfile(job.recruiterId ?? job.userId)` and rendered as a card with name, industry, size, headquarters, about description, website + social links, benefits pills, and "View Company Profile" link.
+- **Public company page**: At `/companies/[recruiterId]`, renders header card, about/benefits section, and open positions list with title/badge/location/remote/salary/date + "Apply / View Job" action.
+- **Settings page**: `app/dashboard/recruiter/settings/page.tsx` displays email (read-only), editable name (PATCH via `/users/:id`), language select (English/Bengali, persisted to localStorage).
 
 ## Workflow
 
@@ -34,6 +41,7 @@ This is a Next.js 16 app (app router) with better-auth, Tailwind CSS v4, and sha
 2. Add shadcn component: `npx shadcn@latest add <component>`
 3. Run `npm run format` after edits
 4. Verify auth flows with valid `.env`
+5. Verify `npm run typecheck` and `npm run lint` pass with 0 errors before committing
 
 ## Responsive design
 
@@ -56,6 +64,8 @@ This is a Next.js 16 app (app router) with better-auth, Tailwind CSS v4, and sha
 - `NEXT_PUBLIC_BETTER_AUTH_URL` must match `BETTER_AUTH_URL` in `.env`
 - Google OAuth requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`
 - Tailwind CSS v4 uses `@import` style — do not use legacy `tailwind.config.js` patterns
+- Company profile auto-fill only works when recruiter has an existing profile; gracefully falls back to empty fields
+- Job post limit: free recruiters can post max 10 jobs; upgrade to premium required after 10
 
 <!-- BEGIN:nextjs-agent-rules -->
 
