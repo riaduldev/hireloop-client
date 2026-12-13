@@ -9,6 +9,12 @@
 </p>
 
 <p align="center">
+  <a href="https://hireloop-client-ruby.vercel.app/"><strong>🌐 Live Demo</strong></a> •
+  <a href="https://hireloop-sarver-six.vercel.app/"><strong>⚙️ API Base URL</strong></a> •
+  <a href="https://github.com/riaduldev/hireloop-client"><strong>📂 Repository</strong></a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Next.js-16-black?logo=next.js" alt="Next.js" />
   <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-blue?logo=typescript&logoColor=white" alt="TypeScript" />
@@ -97,7 +103,6 @@ HireLoop aims to make recruitment more accessible, organized, and efficient.
 - VS Code
 - npm
 - Vercel
-- Render
 
 ## 🏗️ Project Architecture
 
@@ -149,31 +154,29 @@ The frontend communicates with the Express backend through REST APIs. The backen
 
 ## 📸 Screenshots
 
-Add your actual application screenshots here.
-
 ### Homepage
 
-![HireLoop Homepage](./screenshots/homepage.png)
+![HireLoop Homepage](./public/screenshots/homepage.png)
 
 ### Browse Jobs
 
-![Browse Jobs](./screenshots/browse-jobs.png)
+![Browse Jobs](./public/screenshots/browse-jobs.png)
 
 ### Job Details
 
-![Job Details](./screenshots/job-details.png)
+![Job Details](./public/screenshots/job-details.png)
 
 ### Recruiter Dashboard
 
-![Recruiter Dashboard](./screenshots/recruiter-dashboard.png)
+![Recruiter Dashboard](./public/screenshots/recruiter-dashboard.png)
 
 ### Job Seeker Dashboard
 
-![Job Seeker Dashboard](./screenshots/seeker-dashboard.png)
+![Job Seeker Dashboard](./public/screenshots/seeker-dashboard.png)
 
 ### Admin Dashboard
 
-![Admin Dashboard](./screenshots/admin-dashboard.png)
+![Admin Dashboard](./public/screenshots/admin-dashboard.png)
 
 ## 📂 Project Structure
 
@@ -384,7 +387,7 @@ HireLoop uses separate deployment environments for frontend and backend.
 | Application | Platform |
 |---|---|
 | Frontend | Vercel |
-| Backend | Render |
+| Backend | Vercel |
 | Database | MongoDB Atlas |
 
 Update this section with the actual production URLs.
