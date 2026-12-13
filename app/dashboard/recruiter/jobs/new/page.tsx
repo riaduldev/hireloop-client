@@ -16,7 +16,8 @@ import { toast } from "sonner"
 import { createJob } from "@/lib/actions/jobs"
 import { useSession } from "@/lib/auth-client"
 import { getJobsCount } from "@/lib/api/jobs"
-import { getUserPremiumById } from "@/lib/api/users"
+import { getUserPremiumById as getUserPremium } from "@/lib/api/users"
+import { getCompanyProfile } from "@/lib/api/company"
 
 export type JobFormData = {
   title: string
@@ -76,12 +77,16 @@ export default function NewJobPage() {
 
   const [title, setTitle] = useState("")
   const [companyName, setCompanyName] = useState("")
+  const [location, setLocation] = useState("")
   const [category, setCategory] = useState("")
+
+  // Company profile auto-fill state
+  const [companyProfile, setCompanyProfile] = useState(null)
+  const [companyProfileLoaded, setCompanyProfileLoaded] = useState(false)
   const [jobType, setJobType] = useState("")
 
   const [remoteAllowed, setRemoteAllowed] = useState(false)
-  const [location, setLocation] = useState("")
-  const [deadline, setDeadline] = useState(getDefaultDeadline)
+const [deadline, setDeadline] = useState(getDefaultDeadline)
 
   const [minSalary, setMinSalary] = useState("")
   const [maxSalary, setMaxSalary] = useState("")
@@ -104,7 +109,7 @@ export default function NewJobPage() {
       try {
         const [countResult, premiumResult] = await Promise.all([
           getJobsCount(userId),
-          getUserPremiumById(userId),
+          getUserPremium(userId),
         ])
 
         if (!isMounted) return
@@ -119,6 +124,40 @@ export default function NewJobPage() {
     }
 
     loadUsage()
+
+    return () => {
+      isMounted = false
+    }
+  }, [isRecruiter, user?.id])
+
+  // Auto-fill company profile data on mount
+  useEffect(() => {
+    if (!isRecruiter || !user?.id) return
+
+    let isMounted = true
+    const loadCompanyProfile = async () => {
+      try {
+        const profile = await getCompanyProfile(user.id)
+        if (!isMounted) return
+        setCompanyProfile(profile)
+        setCompanyProfileLoaded(true)
+
+        // Pre-fill from profile if available
+        if (profile?.name) setCompanyName(profile.name)
+        if (profile?.city || profile?.country) {
+          const city = profile.city || ""
+          const country = profile.country || ""
+          setLocation(country ? `${city}, ${country}` : city)
+        }
+      } catch (err) {
+        console.error("Failed to load company profile:", err)
+        // Fail gracefully — no error toast, just empty fields
+      } finally {
+        if (isMounted) setCompanyProfileLoaded(false)
+      }
+    }
+
+    loadCompanyProfile()
 
     return () => {
       isMounted = false
@@ -188,7 +227,7 @@ export default function NewJobPage() {
       try {
         const [countResult, premiumResult] = await Promise.all([
           getJobsCount(user.id),
-          getUserPremiumById(user.id),
+          getUserPremium(user.id),
         ])
 
         if (!premiumResult?.premium && countResult.count >= 10) {
@@ -392,6 +431,19 @@ export default function NewJobPage() {
                       className="h-11 w-full border-white/10 bg-[#0f0f15] pl-10 text-white placeholder:text-neutral-500 focus-visible:ring-[#5c53fe]/50"
                     />
                   </div>
+                  {companyProfileLoaded && companyProfile && (
+                    <span
+                      className="absolute right-2 text-xs text-neutral-500 opacity-60 line-through cursor-default"
+                      title="Pre-filled from your Company Profile"
+                    >
+                      Pre-filled from your Company Profile
+                    </span>
+                  )}
+                  {companyProfileLoaded && !companyName && (
+                    <p className="mt-1 text-xs text-neutral-500">
+                      Leave blank to enter a company name manually.
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
